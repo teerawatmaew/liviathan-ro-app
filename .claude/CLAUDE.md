@@ -36,6 +36,9 @@
 **Hook** — `.claude/hooks/knowledge-gate.mjs` (ตั้งค่าใน `.claude/settings.json`) เทียบ git ตอนเริ่มกับตอนจบแต่ละรอบ
 แก้โค้ดแล้วไม่แตะ `agents/sage/` จะถูกกันไว้หนึ่งครั้ง: บันทึก / แก้ decision หรือตอบ "ไม่มีความรู้ใหม่" พร้อมเหตุผล
 
+**Agent รีวิว** — `.claude/agents/reviewer-ro.md` (อ่านอย่างเดียว) เทียบตารางเรตและสูตรกับประกาศทางการ
+ใช้ก่อน commit ที่แก้ `src/data/` หรือไฟล์ `*Logic.ts` เพราะ test ไม่ได้เทียบค่ากับประกาศ
+
 ห้ามแก้ไฟล์ที่อยู่ใน `agents/sage/install-manifest.txt` หรือ `agents/sage/commands/` — `/sage-update` จะเขียนทับ
 
 ## Precedence

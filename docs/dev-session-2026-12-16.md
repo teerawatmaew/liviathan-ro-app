@@ -64,3 +64,9 @@
 - `.claude/hooks/knowledge-gate.mjs` — เตือนให้บันทึกความรู้เมื่อรอบนั้นแก้โค้ด เทียบจาก git จึงเห็นไฟล์ที่แก้ผ่าน script ด้วย
 - `scripts/check-sage.mjs` (`pnpm run check:sage`) — ตรวจ frontmatter และ index ของ decision ใช้ทั้งใน hook และ CI
 - `.github/workflows/ci.yml` — check:sage, lint, test, build · Node 22, pnpm 10.29.2 (ตรงกับเครื่องพัฒนา)
+
+### Agent รีวิว และ .gitignore
+
+- `.claude/agents/reviewer-ro.md` — ทดลองโดยใส่ค่าผิด 2 จุดในสำเนา (Zeny Grade D→C, BSB กิจกรรม +11) ที่ test ผ่านหมด:
+  agent จับได้ทั้งคู่จากประกาศทางการ ตารางในประกาศเป็นรูปภาพ ต้องดาวน์โหลดมาอ่าน
+- `.gitignore` — กัน `.env`, `.env.*` (ยกเว้น `.env.example`), `*.pem`, `*.key` เพราะ repo เป็น public
