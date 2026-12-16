@@ -31,6 +31,7 @@ React 19 · react-router-dom v7 (`createBrowserRouter`) · Vite 8 · TypeScript 
 | `PATHS` (`src/routes/paths.ts`) | URL ทุกตัว — ห้าม hardcode string |
 | `Lazy` + `lazy()` (`src/routes/lazy-pages.tsx`) | ทุก page โหลดแบบ lazy ผ่าน Suspense + `PageLoader` |
 | `useLocalStorage(key, init)` (`src/hooks/use-local-storage.ts`) | drop-in แทน `useState` ที่ persist; error/quota ถูกกลืนเงียบ |
+| `NumberInput` (`src/components/ui/number-input.tsx`) | ช่องจำนวนเต็มที่มี min/max — ห้าม clamp ใน `onChange` เอง (ลบแล้วพิมพ์ใหม่ไม่ได้) |
 | `usePageTitle(title)` | ตั้ง `document.title` = `<title> — LiviathaN RO` |
 | `useTheme()` | `[theme, toggle]`, key `lro-theme`, default `dark` |
 | `cn()` (`src/lib/utils.ts`) | รวม className (clsx + tailwind-merge) |

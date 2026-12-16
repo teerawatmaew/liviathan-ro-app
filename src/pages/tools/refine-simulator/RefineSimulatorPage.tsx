@@ -16,8 +16,8 @@ import { RefreshCw, Play, StepForward, Shield, Hammer, Sparkles } from 'lucide-r
 import { cn } from '@/lib/utils'
 
 import type { RefineEquipType } from '@/types'
-import { REFINE_RATES, BSB_COSTS, BSB_EVENT_COSTS, getRefineSuccessRate } from '@/data/refine-rates'
-import { EVENT_REFINE_ITEMS, getEventRefineItem, isEventRefineType, getEffectiveEventRate } from '@/data/event-refine-items'
+import { REFINE_RATES, BSB_COSTS, BSB_EVENT_COSTS, getBsbCost, getRefineSuccessRate } from '@/data/refine-rates'
+import { EVENT_REFINE_ITEMS, RATE_UP_PERIOD, getEventRefineItem, isEventRefineType, getEffectiveEventRate } from '@/data/event-refine-items'
 import { getOreName, rollOne } from './refineSimulatorLogic'
 import RefineHistoryTable from './RefineHistoryTable'
 
@@ -32,6 +32,15 @@ export interface SimAttempt {
   bsbUsed: number
 }
 
+const EMPTY_STATS = {
+  total: 0,
+  successCount: 0,
+  failCount: 0,
+  breakCount: 0,
+  totalBsb: 0,
+  totalZeny: 0,
+  oreBreakdown: {} as Record<string, number>,
+}
 
 function StatTile({
   label,
@@ -49,13 +58,13 @@ function StatTile({
         className={cn(
           'text-xl font-bold tabular-nums',
           color === 'green'
-            ? 'text-green-400'
+            ? 'text-green-700 dark:text-green-400'
             : color === 'orange'
-              ? 'text-orange-400'
+              ? 'text-orange-700 dark:text-orange-400'
               : color === 'red'
-                ? 'text-red-400'
+                ? 'text-red-700 dark:text-red-400'
                 : color === 'amber'
-                  ? 'text-amber-400'
+                  ? 'text-amber-700 dark:text-amber-400'
                   : '',
         )}
       >
@@ -65,8 +74,14 @@ function StatTile({
   )
 }
 
-export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator')  // ── Settings ─────────────────────────────────────────────────────────────
-  const [equipType, setEquipType] = useLocalStorage<string>('lro-refine-equipType', 'weapon_lv4')
+export default function RefineSimulatorPage() {
+  usePageTitle('Refine Simulator')
+
+  // ── Settings ─────────────────────────────────────────────────────────────
+  const [storedEquipType, setEquipType] = useLocalStorage<string>('lro-refine-equipType', 'weapon_lv4')
+  // event item ที่เคยเลือกอาจถูกถอดออกจากข้อมูลแล้ว — กลับไปใช้ค่าเริ่มต้นแทนการ crash
+  const equipType =
+    isEventRefineType(storedEquipType) || storedEquipType in REFINE_RATES ? storedEquipType : 'weapon_lv4'
   const [oreType, setOreType] = useLocalStorage<'normal' | 'enrichedHd'>('lro-refine-oreType', 'enrichedHd')
   const [startLevel, setStartLevel] = useLocalStorage('lro-refine-startLevel', 0)
   const [targetLevel, setTargetLevel] = useLocalStorage('lro-refine-targetLevel', 10)
@@ -75,7 +90,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
   const [useEventBsb, setUseEventBsb] = useLocalStorage('lro-refine-useEventBsb', false)
 
   // ── Simulation State ──────────────────────────────────────────────────────
-  const [currentLevel, setCurrentLevel] = useState(0)
+  const [currentLevel, setCurrentLevel] = useState(startLevel)
   const [attempts, setAttempts] = useState<SimAttempt[]>([])
   const [isBroken, setIsBroken] = useState(false)
   const [counter, setCounter] = useState(0)
@@ -92,6 +107,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
   const safetyLevel = isEventType ? (eventItem?.safetyLevel ?? 0) : rateData!.safetyLevel
   const isEtherType = equipType === 'weapon_lv5' || equipType === 'armor_lv2'
     || eventItem?.baseEquipType === 'weapon_lv5' || eventItem?.baseEquipType === 'armor_lv2'
+  /** BSB ป้องกันได้จริงที่ขั้นปัจจุบันหรือไม่ */
+  const bsbActive = noLevelLoss && getBsbCost(currentLevel, useEventBsb) !== null
   const reachedTarget = currentLevel >= targetLevel
   const reachedMax = currentLevel >= maxLevel
   const canAttempt = !isBroken && !reachedTarget && !reachedMax
@@ -105,15 +122,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
           : (getRefineSuccessRate(equipType as RefineEquipType, currentLevel, oreType) ?? null)
       : null
 
-  const [totalStats, setTotalStats] = useState({
-    total: 0,
-    successCount: 0,
-    failCount: 0,
-    breakCount: 0,
-    totalBsb: 0,
-    totalZeny: 0,
-    oreBreakdown: {} as Record<string, number>,
-  })
+  const [totalStats, setTotalStats] = useState(EMPTY_STATS)
 
   const stats = {
     ...totalStats,
@@ -288,7 +297,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
     if (resetHistory) {
       setAttempts([])
       setCounter(0)
-      setTotalStats({ total: 0, successCount: 0, failCount: 0, breakCount: 0, totalBsb: 0, totalZeny: 0, oreBreakdown: {} })
+      setTotalStats(EMPTY_STATS)
     }
   }
 
@@ -306,6 +315,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
     // Rate Up items และ standard items: ตั้ง noBreak ตาม ether type
     // Built-in no-break events (Ayothaya ฯลฯ): ไม่ต้องเปลี่ยน
     if (!newIsEvent || newIsRateUpEvent) setNoBreak(newIsEther)
+    // ส่วนลด BSB มากับช่วง Rate Up — สลับให้ตรงกันเมื่อเข้า/ออกจากรายการ Rate Up
+    if (newIsRateUpEvent !== isRateUpEvent) setUseEventBsb(newIsRateUpEvent)
     setPityByLevel({})
     const newStart = Math.min(startLevel, newMax - 1)
     const newTarget = Math.min(Math.max(targetLevel, newStart + 1), newMax)
@@ -315,6 +326,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
     setIsBroken(false)
     setAttempts([])
     setCounter(0)
+    setTotalStats(EMPTY_STATS)
     setLastResult(null)
   }
 
@@ -345,6 +357,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
           <CardTitle className="text-base">ตั้งค่าการจำลอง</CardTitle>
           <CardDescription>
             Safety Level: ≤+{safetyLevel} (สำเร็จ 100%) · สูงสุด: +{maxLevel}
+            {isRateUpEvent && ` · Rate Up รอบล่าสุด: ${RATE_UP_PERIOD}`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -358,6 +371,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   {[1, 2, 3, 4, 5].map((lv) => (
                     <button
                       key={lv}
+                      aria-label={`อาวุธ Lv.${lv}`}
+                      aria-pressed={equipType === `weapon_lv${lv}`}
                       onClick={() => handleEquipTypeChange(`weapon_lv${lv}`)}
                       className={cn(
                         'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer select-none',
@@ -377,6 +392,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   {[1, 2].map((lv) => (
                     <button
                       key={lv}
+                      aria-label={`เกราะ Lv.${lv}`}
+                      aria-pressed={equipType === `armor_lv${lv}`}
                       onClick={() => handleEquipTypeChange(`armor_lv${lv}`)}
                       className={cn(
                         'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer select-none',
@@ -399,6 +416,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   ].map((o) => (
                     <button
                       key={o.value}
+                      aria-label={`Shadow ${o.label}`}
+                      aria-pressed={equipType === o.value}
                       onClick={() => handleEquipTypeChange(o.value)}
                       className={cn(
                         'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer select-none',
@@ -417,19 +436,20 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   <div className="border-t border-border/50" />
                   {EVENT_REFINE_ITEMS.filter((i) => !!i.baseEquipType).length > 0 && (
                     <div className="flex items-start gap-2">
-                      <span className="w-14 shrink-0 flex items-center gap-0.5 text-xs text-yellow-400/80 mt-0.5">
+                      <span className="w-14 shrink-0 flex items-center gap-0.5 text-xs text-yellow-700 dark:text-yellow-400/80 mt-0.5">
                         <Sparkles className="size-3 shrink-0" />Rate Up
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {EVENT_REFINE_ITEMS.filter((i) => !!i.baseEquipType).map((item) => (
                           <button
                             key={item.id}
+                            aria-pressed={equipType === item.id}
                             onClick={() => handleEquipTypeChange(item.id)}
                             className={cn(
                               'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer select-none',
                               equipType === item.id
-                                ? 'border-yellow-500 bg-yellow-500/15 text-yellow-300 font-medium'
-                                : 'border-border text-muted-foreground hover:border-yellow-500/50 hover:text-yellow-300/70',
+                                ? 'border-yellow-500 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 font-medium'
+                                : 'border-border text-muted-foreground hover:border-yellow-500/50 hover:text-yellow-700 dark:hover:text-yellow-300/70',
                             )}
                           >
                             {item.name.replace('[Rate Up] ', '')}
@@ -440,19 +460,20 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   )}
                   {EVENT_REFINE_ITEMS.filter((i) => !i.baseEquipType).length > 0 && (
                     <div className="flex items-start gap-2">
-                      <span className="w-14 shrink-0 flex items-center gap-0.5 text-xs text-yellow-400/80 mt-0.5">
+                      <span className="w-14 shrink-0 flex items-center gap-0.5 text-xs text-yellow-700 dark:text-yellow-400/80 mt-0.5">
                         <Sparkles className="size-3 shrink-0" />Event
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {EVENT_REFINE_ITEMS.filter((i) => !i.baseEquipType).map((item) => (
                           <button
                             key={item.id}
+                            aria-pressed={equipType === item.id}
                             onClick={() => handleEquipTypeChange(item.id)}
                             className={cn(
                               'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer select-none',
                               equipType === item.id
-                                ? 'border-yellow-500 bg-yellow-500/15 text-yellow-300 font-medium'
-                                : 'border-border text-muted-foreground hover:border-yellow-500/50 hover:text-yellow-300/70',
+                                ? 'border-yellow-500 bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 font-medium'
+                                : 'border-border text-muted-foreground hover:border-yellow-500/50 hover:text-yellow-700 dark:hover:text-yellow-300/70',
                             )}
                           >
                             {item.name.replace(/^\[.*?\] /, '')}
@@ -468,9 +489,9 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>เริ่มจาก</Label>
+              <Label htmlFor="start-level">เริ่มจาก</Label>
               <Select value={String(startLevel)} onValueChange={handleStartLevelChange}>
-                <SelectTrigger>
+                <SelectTrigger id="start-level">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -484,12 +505,12 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
             </div>
 
             <div className="space-y-2">
-              <Label>เป้าหมาย</Label>
+              <Label htmlFor="target-level">เป้าหมาย</Label>
               <Select
                 value={String(targetLevel)}
                 onValueChange={(v) => setTargetLevel(parseInt(v))}
               >
-                <SelectTrigger>
+                <SelectTrigger id="target-level">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -526,8 +547,8 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                 <div className="text-xs font-medium text-muted-foreground">แร่ที่ใช้</div>
                 {(isEventType && !isRateUpEvent) ? (
                   <div className="flex items-center gap-2 rounded-md bg-muted/30 border px-3 py-2">
-                    <Sparkles className="size-3.5 text-yellow-400 shrink-0" />
-                    <span className="text-xs text-yellow-300">
+                    <Sparkles className="size-3.5 text-yellow-700 dark:text-yellow-400 shrink-0" />
+                    <span className="text-xs text-yellow-700 dark:text-yellow-300">
                       {eventItem ? (typeof eventItem.oreLabel === 'string' ? eventItem.oreLabel : eventItem.oreLabel(currentLevel)) : ''}
                     </span>
                   </div>
@@ -556,18 +577,19 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                 <div className="text-xs font-medium text-muted-foreground">การป้องกันเมื่อล้มเหลว</div>
                 {(isEventType && !isRateUpEvent) ? (
                   <div className="flex items-center gap-2 rounded-md bg-green-500/10 border border-green-500/30 px-3 py-2">
-                    <Shield className="size-3.5 text-green-400 shrink-0" />
-                    <span className="text-xs text-green-400">ล้มเหลว = ไม่ลดขั้น + ไม่เสียหาย (อัตโนมัติ)</span>
+                    <Shield className="size-3.5 text-green-700 dark:text-green-400 shrink-0" />
+                    <span className="text-xs text-green-700 dark:text-green-400">ล้มเหลว = ไม่ลดขั้น + ไม่เสียหาย (อัตโนมัติ)</span>
                   </div>
                 ) : (
                   <>
                     <div className="flex gap-2 flex-wrap">
                       <button
+                        aria-pressed={noBreak}
                         onClick={() => setNoBreak(!noBreak)}
                         className={cn(
                           'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors cursor-pointer select-none',
                           noBreak
-                            ? 'border-blue-500 bg-blue-500/10 text-blue-400'
+                            ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400'
                             : 'border-border text-muted-foreground hover:border-muted-foreground',
                         )}
                       >
@@ -575,11 +597,12 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                         ไม่เสียหาย (No Break)
                       </button>
                       <button
+                        aria-pressed={noLevelLoss}
                         onClick={() => setNoLevelLoss(!noLevelLoss)}
                         className={cn(
                           'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors cursor-pointer select-none',
                           noLevelLoss
-                            ? 'border-amber-500 bg-amber-500/10 text-amber-400'
+                            ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400'
                             : 'border-border text-muted-foreground hover:border-muted-foreground',
                         )}
                       >
@@ -587,6 +610,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                         ไม่ลดขั้น (BSB)
                       </button>
                       <button
+                        aria-pressed={useEventBsb}
                         onClick={() => setUseEventBsb(!useEventBsb)}
                         disabled={!noLevelLoss}
                         className={cn(
@@ -594,7 +618,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                           !noLevelLoss
                             ? 'opacity-30 cursor-not-allowed border-border text-muted-foreground'
                             : useEventBsb
-                              ? 'border-pink-500 bg-pink-500/10 text-pink-400'
+                              ? 'border-pink-500 bg-pink-500/10 text-pink-700 dark:text-pink-400'
                               : 'border-border text-muted-foreground hover:border-muted-foreground',
                         )}
                       >
@@ -603,27 +627,27 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                       </button>
                     </div>
                     <div className="min-h-[1rem] text-xs leading-relaxed">
-                      {isEtherType && currentLevel < 10 && !noLevelLoss && (
-                        <span className="text-sky-400/80">
+                      {isEtherType && currentLevel < 10 && !bsbActive && (
+                        <span className="text-sky-700 dark:text-sky-400/80">
                           {(eventItem?.baseEquipType ?? equipType) === 'weapon_lv5' ? 'อาวุธ Lv.5' : 'เกราะ Lv.2'} (&lt;+10): ไม่เสียหายโดยอัตโนมัติ
                           {' '}— ธรรมดา −3 ขั้น · Enriched/HD −1 ขั้น
                         </span>
                       )}
-                      {isEtherType && currentLevel >= 10 && !noBreak && !noLevelLoss && (
-                        <span className="text-red-400/70">+10 ขึ้นไป = อาจติดได้ — เลือกป้องกันหากต้องการ</span>
+                      {isEtherType && currentLevel >= 10 && !noBreak && !bsbActive && (
+                        <span className="text-red-700 dark:text-red-400/70">+10 ขึ้นไป = ไอเทมอาจเสียหาย (หาย) — เลือกป้องกันหากต้องการ</span>
                       )}
-                      {!isEtherType && !noBreak && !noLevelLoss && (
-                        <span className="text-red-400/70">ไม่เลือกป้องกัน = ไอเทมเสียหาย (หาย)</span>
+                      {!isEtherType && !noBreak && !bsbActive && (
+                        <span className="text-red-700 dark:text-red-400/70">ไม่มีการป้องกัน: ล้มเหลว = ไอเทมเสียหาย (หาย)</span>
                       )}
-                      {!isEtherType && noBreak && !noLevelLoss && (
-                        <span className="text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
+                      {!isEtherType && noBreak && !bsbActive && (
+                        <span className="text-blue-700 dark:text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
                       )}
-                      {isEtherType && noBreak && currentLevel >= 10 && !noLevelLoss && (
-                        <span className="text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
+                      {isEtherType && noBreak && currentLevel >= 10 && !bsbActive && (
+                        <span className="text-blue-700 dark:text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
                       )}
                       {noLevelLoss && (
-                        <span className={useEventBsb ? 'text-pink-400/70' : 'text-amber-400/70'}>
-                          BSB{useEventBsb ? ' กิจกรรม' : ''} จะถูกนับเฉพาะเมื่อ ≥+{safetyLevel} · มีข้อมูลถึง +13
+                        <span className={'block ' + (useEventBsb ? 'text-pink-700 dark:text-pink-400/70' : 'text-amber-700 dark:text-amber-400/70')}>
+                          BSB{useEventBsb ? ' กิจกรรม' : ''} ใช้ได้เฉพาะตอนตีจาก +7 ถึง +14 · ขั้นอื่นล้มเหลวตามกติกาปกติ
                         </span>
                       )}
                     </div>
@@ -637,7 +661,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
               {isBroken ? (
                 <>
                   <div className="text-6xl">💥</div>
-                  <div className="text-red-400 font-semibold text-lg">ไอเทมเสียหาย!</div>
+                  <div className="text-red-700 dark:text-red-400 font-semibold text-lg">ไอเทมเสียหาย!</div>
                   <div className="text-xs text-muted-foreground">กดรีเซ็ตไอเทมเพื่อเริ่มใหม่</div>
                 </>
               ) : (
@@ -645,7 +669,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                   <div
                     className={cn(
                       'text-7xl font-bold tabular-nums',
-                      reachedTarget ? 'text-green-400' : '',
+                      reachedTarget ? 'text-green-700 dark:text-green-400' : '',
                     )}
                   >
                     +{currentLevel}
@@ -660,17 +684,17 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                       className={cn(
                         'text-sm font-medium',
                         nextRate === 100
-                          ? 'text-green-400'
+                          ? 'text-green-700 dark:text-green-400'
                           : nextRate >= 50
-                            ? 'text-yellow-400'
-                            : 'text-red-400',
+                            ? 'text-yellow-700 dark:text-yellow-400'
+                            : 'text-red-700 dark:text-red-400',
                       )}
                     >
                       โอกาสสำเร็จ: {nextRate}%
                     </div>
                   )}
                   {isEventType && eventItem?.pityPerFail && !reachedTarget && (pityByLevel[currentLevel] ?? 0) > 0 && (
-                    <div className="text-xs text-purple-400">
+                    <div className="text-xs text-purple-700 dark:text-purple-400">
                       (base {eventItem.rates[currentLevel]}% + {pityByLevel[currentLevel]} pity)
                     </div>
                   )}
@@ -684,14 +708,14 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                 className={cn(
                   'rounded-md border px-3 py-2 text-sm text-center font-medium',
                   lastResult === 'success'
-                    ? 'border-green-500/40 bg-green-500/10 text-green-400'
+                    ? 'border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-400'
                     : lastResult === 'break'
-                      ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                      ? 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400'
                       : lastResult === 'ether_pause'
-                        ? 'border-sky-500/40 bg-sky-500/10 text-sky-400'
+                        ? 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-400'
                         : lastResult === 'limit'
-                          ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-                          : 'border-orange-500/40 bg-orange-500/10 text-orange-400',
+                          ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                          : 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-400',
                 )}
               >
                 {lastResult === 'success'
@@ -784,14 +808,14 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
               <div className="col-span-2">
                 <StatTile
                   label="Zeny ที่ใช้"
-                  value={`${stats.totalZeny.toLocaleString()} Z`}
+                  value={eventItem?.zenyCost ? `${stats.totalZeny.toLocaleString()} Z` : 'ยังไม่มีข้อมูล'}
                   color={stats.totalZeny > 0 ? 'amber' : undefined}
                 />
               </div>
             </div>
 
             {Object.keys(stats.oreBreakdown).length > 0 && (
-              <div className="border-t pt-3 space-y-1.5">
+              <div className="border-t mt-4 pt-3 space-y-1.5">
                 <div className="text-xs font-medium text-muted-foreground">แร่ที่ใช้ทั้งหมด</div>
                 <div className="space-y-1">
                   {Object.entries(stats.oreBreakdown)
@@ -816,7 +840,7 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
         <CardHeader>
           <CardTitle className="text-base">ตารางอัตราสำเร็จ</CardTitle>
           <CardDescription>
-            <span className="text-green-400">✓ สีเขียว = Safety Zone (100% สำเร็จ)</span>
+            <span className="text-green-700 dark:text-green-400">✓ สีเขียว = Safety Zone (100% สำเร็จ)</span>
             {' · '}◀ = ระดับปัจจุบันในการจำลอง
           </CardDescription>
         </CardHeader>
@@ -825,33 +849,33 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-muted/30">
-                  <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">
+                  <th className="px-1.5 sm:px-3 py-2 text-left text-xs font-medium text-muted-foreground">
                     ระดับ
                   </th>
-                  <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">
+                  <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground">
                     {isEventType ? 'อัตราสำเร็จ' : 'แร่ธรรมดา'}
                   </th>
                   {(isEventType && !isRateUpEvent) && !!eventItem?.pityPerFail && (
-                    <th className="px-3 py-2 text-center text-xs font-medium text-purple-400">
+                    <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-purple-700 dark:text-purple-400">
                       สูงสุด (Pity)
                     </th>
                   )}
                   {(!isEventType || isRateUpEvent) && (
-                    <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">
+                    <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground">
                       Enriched / HD
                     </th>
                   )}
                   {(!isEventType || isRateUpEvent) && (
-                    <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">
-                      BSB ต่อครั้ง{useEventBsb && <span className="ml-1 text-pink-400">♦กิจกรรม</span>}
+                    <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground">
+                      BSB ต่อครั้ง{useEventBsb && <span className="ml-1 text-pink-700 dark:text-pink-400">♦กิจกรรม</span>}
                     </th>
                   )}
                   {(isEventType && !isRateUpEvent) && (
-                    <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">
+                    <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground">
                       Zeny/ครั้ง
                     </th>
                   )}
-                  <th className="px-3 py-2 text-center text-xs font-medium text-muted-foreground">
+                  <th className="px-1.5 sm:px-3 py-2 text-center text-xs font-medium text-muted-foreground">
                     {(isEventType && !isRateUpEvent) ? 'เหล็กไหล / ครั้ง' : 'แร่ที่ใช้'}
                   </th>
                 </tr>
@@ -869,29 +893,29 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                           : '',
                     )}
                   >
-                    <td className="px-3 py-1.5 tabular-nums font-medium whitespace-nowrap">
+                    <td className="px-1.5 sm:px-3 py-1.5 tabular-nums font-medium whitespace-nowrap">
                       +{row.fromLevel} → +{row.fromLevel + 1}
-                      {row.isSafe && <span className="ml-1 text-green-500 text-xs">✓</span>}
+                      {row.isSafe && <span className="ml-1 text-green-700 dark:text-green-500 text-xs">✓</span>}
                       {row.fromLevel === currentLevel && !isBroken && (
                         <span className="ml-1 text-primary text-xs font-bold">◀</span>
                       )}
                     </td>
                     <td
                       className={cn(
-                        'px-3 py-1.5 text-center tabular-nums',
+                        'px-1.5 sm:px-3 py-1.5 text-center tabular-nums',
                         row.normalRate === 100
-                          ? 'text-green-400'
+                          ? 'text-green-700 dark:text-green-400'
                           : row.normalRate < 20
-                            ? 'text-red-400'
-                            : 'text-yellow-400',
+                            ? 'text-red-700 dark:text-red-400'
+                            : 'text-yellow-700 dark:text-yellow-400',
                       )}
                     >
                       {row.normalRate}%
                     </td>
                     {(isEventType && !isRateUpEvent) && !!eventItem?.pityPerFail && (
-                      <td className="px-3 py-1.5 text-center tabular-nums">
+                      <td className="px-1.5 sm:px-3 py-1.5 text-center tabular-nums">
                         {row.pityCap !== null ? (
-                          <span className="text-purple-400 font-medium">{row.pityCap}%</span>
+                          <span className="text-purple-700 dark:text-purple-400 font-medium">{row.pityCap}%</span>
                         ) : (
                           <span className="text-muted-foreground/40">—</span>
                         )}
@@ -900,44 +924,42 @@ export default function RefineSimulatorPage() {  usePageTitle('Refine Simulator'
                     {(!isEventType || isRateUpEvent) && (
                       <td
                         className={cn(
-                          'px-3 py-1.5 text-center tabular-nums',
+                          'px-1.5 sm:px-3 py-1.5 text-center tabular-nums',
                           (row.enrichedRate ?? 0) === 100
-                            ? 'text-green-400'
+                            ? 'text-green-700 dark:text-green-400'
                             : (row.enrichedRate ?? 0) < 20
-                              ? 'text-red-400'
-                              : 'text-yellow-400',
+                              ? 'text-red-700 dark:text-red-400'
+                              : 'text-yellow-700 dark:text-yellow-400',
                         )}
                       >
                         {row.enrichedRate}%
                       </td>
                     )}
                     {(!isEventType || isRateUpEvent) && (
-                      <td className="px-3 py-1.5 text-center text-xs tabular-nums">
+                      <td className="px-1.5 sm:px-3 py-1.5 text-center text-xs tabular-nums">
                         {row.bsbCost !== null ? (
                           useEventBsb ? (
                             <span className="flex flex-col items-center leading-tight gap-0.5">
                               <span className="text-muted-foreground/40 line-through">{row.bsbCost}</span>
-                              <span className="text-pink-400 font-medium">{BSB_EVENT_COSTS[row.fromLevel] ?? row.bsbCost}</span>
+                              <span className="text-pink-700 dark:text-pink-400 font-medium">{BSB_EVENT_COSTS[row.fromLevel] ?? row.bsbCost}</span>
                             </span>
                           ) : (
-                            <span className="text-amber-400 font-medium">{row.bsbCost}</span>
+                            <span className="text-amber-700 dark:text-amber-400 font-medium">{row.bsbCost}</span>
                           )
-                        ) : row.fromLevel >= safetyLevel ? (
-                          <span className="text-muted-foreground/40">?</span>
                         ) : (
                           <span className="text-muted-foreground/40">—</span>
                         )}
                       </td>
                     )}
                     {(isEventType && !isRateUpEvent) && (
-                      <td className="px-3 py-1.5 text-center text-xs tabular-nums whitespace-nowrap">
-                        <span className="text-amber-300 font-medium">{row.zenyCost?.toLocaleString()}</span>
+                      <td className="px-1.5 sm:px-3 py-1.5 text-center text-xs tabular-nums whitespace-nowrap">
+                        <span className="text-amber-700 dark:text-amber-300 font-medium">{row.zenyCost?.toLocaleString()}</span>
                       </td>
                     )}
-                    <td className="px-3 py-1.5 text-center text-xs text-muted-foreground whitespace-nowrap">
+                    <td className="px-1.5 sm:px-3 py-1.5 text-center text-xs text-muted-foreground">
                       {(isEventType && !isRateUpEvent)
-                        ? <span className="tabular-nums text-yellow-300 font-medium">{row.oreCount}</span>
-                        : getOreName(isRateUpEvent ? eventItem!.baseEquipType! : equipType, row.fromLevel, 'normal')
+                        ? <span className="tabular-nums text-yellow-700 dark:text-yellow-300 font-medium">{row.oreCount}</span>
+                        : getOreName(isRateUpEvent ? eventItem!.baseEquipType! : equipType, row.fromLevel, oreType)
                       }
                     </td>
                   </tr>

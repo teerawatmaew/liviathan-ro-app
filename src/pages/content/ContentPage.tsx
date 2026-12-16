@@ -42,27 +42,23 @@ export default function ContentPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             placeholder="ค้นหาบทความ..."
+            aria-label="ค้นหาบทความ"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Badge
-            variant={activeCategory === 'all' ? 'default' : 'outline'}
-            className="cursor-pointer"
-            onClick={() => setActiveCategory('all')}
-          >
-            ทั้งหมด
-          </Badge>
-          {categories.map((cat) => (
-            <Badge
-              key={cat}
-              variant={activeCategory === cat ? 'default' : 'outline'}
-              className="cursor-pointer"
-              onClick={() => setActiveCategory(cat)}
-            >
-              {categoryLabel[cat]}
+          {(['all', ...categories] as const).map((cat) => (
+            <Badge key={cat} asChild variant={activeCategory === cat ? 'default' : 'outline'}>
+              <button
+                type="button"
+                className="cursor-pointer"
+                aria-pressed={activeCategory === cat}
+                onClick={() => setActiveCategory(cat)}
+              >
+                {cat === 'all' ? 'ทั้งหมด' : categoryLabel[cat]}
+              </button>
             </Badge>
           ))}
         </div>

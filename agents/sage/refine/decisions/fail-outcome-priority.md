@@ -15,7 +15,9 @@ timestamp: 2026-11-24T00:00:00Z
 `rollOne(lvl, params)` ตัดสินผลเมื่อล้มตามลำดับนี้ (ตัวแรกที่เข้าเงื่อนไขชนะ):
 
 1. **event item built-in** (`item.noBreak && item.noLevelLoss`) — ขั้นคงเดิม, สะสม pity, ไม่ใช้ BSB
-2. **`noLevelLoss` (BSB)** — ขั้นคงเดิม, `bsbUsed = (useEventBsb ? BSB_EVENT_COSTS : BSB_COSTS)[lvl] ?? 0`
+2. **`noLevelLoss` (BSB) และ `getBsbCost(lvl) !== null`** (+7 ถึง +14) — ขั้นคงเดิม, `bsbUsed = getBsbCost(lvl, useEventBsb)`
+   นอกช่วงนี้ใช้ BSB ไม่ได้ ⇒ ตกไปข้อ 3–5 (เจ้าของโปรเจกต์ยืนยันว่าต่ำกว่า +7 ไม่ใช้ BSB; ขอบบน +14 ตามตารางใน
+   [ประกาศ 2 ธ.ค. 2569](https://ro.gnjoy.in.th/grade-refine-rate-up-event-2-december-2026/))
 3. **ether type และ `lvl < 10`** — ลด 3 ขั้น (normal) / 1 ขั้น (enrichedHd), ไม่แตก, ไม่ต่ำกว่า 0
 4. **`noBreak`** — ลด 1 ขั้น ไม่แตก
 5. **default** — แตก, ขั้น → 0

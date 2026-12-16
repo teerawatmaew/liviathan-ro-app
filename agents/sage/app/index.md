@@ -12,5 +12,6 @@
 | `decisions/persist-ui-state-with-lro-keys.md` — state ที่ผู้ใช้อยากให้จำ ใช้ `useLocalStorage('lro-<page>-<field>')` | proposed | advise |
 | `decisions/pure-logic-files-with-colocated-tests.md` — logic คำนวณแยกเป็นไฟล์ `.ts` pure + `*.test.ts` ข้างกัน, UI ใช้ `useMemo` | proposed | warn |
 | `decisions/dark-variant-must-follow-class-toggle.md` — `index.css` ต้องมี `@custom-variant dark` ไม่งั้น `dark:` utilities ตาม OS ไม่ตาม toggle | proposed | warn |
+| `decisions/data-active-must-be-absent-when-false.md` — `data-active` ต้องเป็น `undefined` เมื่อไม่ active ไม่งั้น Tailwind v4 ถือว่า active ทุกปุ่ม | proposed | warn |
 | `skills/tailwind-v4-css-first-tokens.md` | proposed | advise |
 | `skills/derive-during-render-not-effects.md` | proposed | advise |

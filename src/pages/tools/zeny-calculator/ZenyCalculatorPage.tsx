@@ -106,6 +106,7 @@ export default function ZenyCalculatorPage() {
 
   const zenyRaw = parseFloat(zenyInput)
   const zenyFull = !isNaN(zenyRaw) && zenyRaw >= 0 ? toZeny(zenyRaw, unit) : null
+  const isNegative = zenyRaw < 0 || parseFloat(bahtInput) < 0
   const showHint = zenyFull !== null && unit === 'M'
 
   return (
@@ -163,7 +164,7 @@ export default function ZenyCalculatorPage() {
                 disabled={rate === null}
               />
               <Select value={unit} onValueChange={(v) => handleUnitChange(v as InputUnit)}>
-                <SelectTrigger className="w-28">
+                <SelectTrigger className="w-28" aria-label="หน่วย Zeny">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -206,8 +207,11 @@ export default function ZenyCalculatorPage() {
             </div>
           </div>
 
+          {rate !== null && isNegative && (
+            <p className="text-xs text-destructive" role="alert">จำนวนต้องไม่ติดลบ</p>
+          )}
           {rate === null && (
-            <p className="text-xs text-amber-500">กรุณากรอกอัตราแลกเปลี่ยนก่อน</p>
+            <p className="text-xs text-amber-700 dark:text-amber-500">กรุณากรอกอัตราแลกเปลี่ยนก่อน</p>
           )}
         </CardContent>
       </Card>

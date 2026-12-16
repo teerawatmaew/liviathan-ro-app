@@ -82,7 +82,7 @@ export default function RefineHistoryTable({ attempts }: Props) {
                     ) : (
                       <Badge
                         variant="outline"
-                        className="text-xs py-0 h-5 text-orange-400 border-orange-400/40"
+                        className="text-xs py-0 h-5 text-orange-700 dark:text-orange-400 border-orange-400/40"
                       >
                         ล้มเหลว
                       </Badge>
@@ -90,14 +90,14 @@ export default function RefineHistoryTable({ attempts }: Props) {
                   </td>
                   <td className="px-3 py-1.5 text-center font-medium tabular-nums">
                     {a.broke ? (
-                      <span className="text-red-400">💥</span>
+                      <span className="text-red-700 dark:text-red-400">💥</span>
                     ) : (
                       <span
                         className={cn(
                           a.toLevel > a.fromLevel
-                            ? 'text-green-400'
+                            ? 'text-green-700 dark:text-green-400'
                             : a.toLevel < a.fromLevel
-                              ? 'text-red-400'
+                              ? 'text-red-700 dark:text-red-400'
                               : 'text-muted-foreground',
                         )}
                       >
@@ -110,7 +110,7 @@ export default function RefineHistoryTable({ attempts }: Props) {
                   </td>
                   <td className="px-3 py-1.5 text-center text-xs tabular-nums">
                     {a.bsbUsed > 0 ? (
-                      <span className="text-amber-400 font-medium">{a.bsbUsed}</span>
+                      <span className="text-amber-700 dark:text-amber-400 font-medium">{a.bsbUsed}</span>
                     ) : (
                       <span className="text-muted-foreground/30">—</span>
                     )}

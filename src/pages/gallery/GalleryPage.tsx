@@ -40,7 +40,7 @@ export default function GalleryPage() {
       <div>
         <h1 className="text-2xl font-bold">แกลเลอรี่</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          รูปภาพ Screenshot, Fan Art และอื่น ๆ — อัปโหลดรูปของคุณได้เลย
+          รูปภาพ Screenshot, Fan Art และอื่น ๆ — เปิดรูปจากเครื่องมาดูได้
         </p>
       </div>
 

@@ -3,9 +3,11 @@ import { Eraser, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import GradeRateCard from './GradeRateCard'
 import {
   type GradeCalcItem, type GradeMaterial, type GradeRecipeName, type GradeMaterialPrices,
   GRADE_MATERIAL_INPUTS, GRADE_RECIPE_NAMES, GRADE_RECIPES,
@@ -70,6 +72,7 @@ export default function GradeSection() {
                     min="0"
                     placeholder="0"
                     value={gradePrices[m.key]}
+                    aria-label={`ราคา ${m.label}`}
                     onChange={e => setGradePrice(m.key, e.target.value)}
                     className="pr-6"
                   />
@@ -110,6 +113,7 @@ export default function GradeSection() {
                     min="0"
                     placeholder="0"
                     value={gradePrices['Etel Stone']}
+                    aria-label="ราคา Etel Stone"
                     onChange={e => setGradePrice('Etel Stone', e.target.value)}
                     className="pr-6"
                   />
@@ -165,14 +169,11 @@ export default function GradeSection() {
                   </Select>
                   <div className="flex items-center gap-1.5">
                     <Label className="text-xs text-muted-foreground whitespace-nowrap">จำนวน</Label>
-                    <Input
-                      type="number"
-                      min="1"
+                    <NumberInput
+                      aria-label="จำนวน"
+                      min={1}
                       value={item.qty}
-                      onChange={e => {
-                        const n = parseInt(e.target.value)
-                        if (!isNaN(n) && n >= 1) updateGradeItem(item.id, { qty: n })
-                      }}
+                      onValueChange={qty => updateGradeItem(item.id, { qty })}
                       className="w-20 text-center"
                     />
                   </div>
@@ -183,7 +184,7 @@ export default function GradeSection() {
                     <p className="text-xs text-muted-foreground">{formatZeny(Math.round(total / item.qty))}/ชิ้น</p>
                   )}
                 </div>
-                <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeGradeItem(item.id)}>
+                <Button size="icon" variant="ghost" aria-label="ลบรายการ" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeGradeItem(item.id)}>
                   <Trash2 className="size-4" />
                 </Button>
               </div>
@@ -245,6 +246,8 @@ export default function GradeSection() {
           </CardContent>
         </Card>
       )}
+
+      <GradeRateCard />
     </>
   )
 }

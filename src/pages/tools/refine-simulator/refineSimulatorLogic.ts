@@ -1,5 +1,5 @@
 import type { RefineEquipType } from '@/types'
-import { BSB_COSTS, BSB_EVENT_COSTS, getRefineSuccessRate } from '@/data/refine-rates'
+import { getBsbCost, getRefineSuccessRate } from '@/data/refine-rates'
 import { getEventRefineItem, getEventOreLabel, getEffectiveEventRate, isEventRefineType } from '@/data/event-refine-items'
 
 export interface RollResult {
@@ -51,13 +51,15 @@ export function getOreName(
  * Simulate a single refine attempt (pure function — no side effects).
  *
  * Priority order on fail:
- *   1. noLevelLoss (BSB) — stays at same level, no break
+ *   1. noLevelLoss (BSB, เฉพาะ +7 ถึง +14) — stays at same level, no break
  *   2. isEtherType && lvl < 10 — drops 3 (normal) or 1 (enrichedHd), no break
  *   3. noBreak — drops 1 level, no break
  *   4. default — breaks, level → 0
  */
 export function rollOne(lvl: number, params: RollParams): RollResult {
-  const { equipType, oreType, noBreak, noLevelLoss } = params
+  const { equipType, oreType, noBreak } = params
+  /** null = ไม่ได้เปิด BSB หรือขั้นนี้ใช้ BSB ไม่ได้ ⇒ ล้มเหลวตามกติกาปกติ */
+  const bsbCost = params.noLevelLoss ? getBsbCost(lvl, params.useEventBsb) : null
 
   // ── Event item ────────────────────────────────────────────────────────────
   if (isEventRefineType(equipType)) {
@@ -88,10 +90,8 @@ export function rollOne(lvl: number, params: RollParams): RollResult {
 
     // Rate Up items: กลไกมาตรฐาน (BSB / ether drop / break)
     const isEtherBase = eventItem.baseEquipType === 'weapon_lv5' || eventItem.baseEquipType === 'armor_lv2'
-    if (noLevelLoss) {
-      const bsbTable = params.useEventBsb ? BSB_EVENT_COSTS : BSB_COSTS
-      const bsbUsed = bsbTable[lvl] ?? 0
-      return { newLevel: lvl, broke: false, success: false, bsbUsed, oreName, successRate: effectiveRate }
+    if (bsbCost !== null) {
+      return { newLevel: lvl, broke: false, success: false, bsbUsed: bsbCost, oreName, successRate: effectiveRate }
     }
     if (isEtherBase && lvl < 10) {
       const drop = oreType === 'normal' ? 3 : 1
@@ -114,10 +114,8 @@ export function rollOne(lvl: number, params: RollParams): RollResult {
   }
 
   // BSB: ไม่ลดขั้นไม่ว่าจะเป็นประเภทไหน
-  if (noLevelLoss) {
-    const bsbTable = params.useEventBsb ? BSB_EVENT_COSTS : BSB_COSTS
-    const bsbUsed = bsbTable[lvl] ?? 0
-    return { newLevel: lvl, broke: false, success: false, bsbUsed, oreName, successRate: rate }
+  if (bsbCost !== null) {
+    return { newLevel: lvl, broke: false, success: false, bsbUsed: bsbCost, oreName, successRate: rate }
   }
 
   // weapon_lv5 / armor_lv2 ที่ lvl < 10: ลดขั้นตามประเภทแร่ (ไม่ติด)

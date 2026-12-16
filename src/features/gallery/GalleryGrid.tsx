@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
-import { Upload, X, ZoomIn } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Upload, ZoomIn } from 'lucide-react'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import type { GalleryItem } from '@/types'
 
 interface GalleryGridProps {
@@ -38,7 +38,7 @@ export function GalleryGrid({ items, onAdd, allowUpload = false }: GalleryGridPr
     <div className="space-y-4">
       {allowUpload && (
         <label
-          className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-8 cursor-pointer hover:bg-muted/50 transition-colors"
+          className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-8 cursor-pointer hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring transition-colors"
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
         >
@@ -47,12 +47,18 @@ export function GalleryGrid({ items, onAdd, allowUpload = false }: GalleryGridPr
             accept="image/*"
             multiple
             className="sr-only"
-            onChange={(e) => e.target.files && handleFiles(e.target.files)}
+            onChange={(e) => {
+              if (e.target.files) handleFiles(e.target.files)
+              e.target.value = '' // ให้เลือกไฟล์เดิมซ้ำได้
+            }}
           />
           <Upload className="size-6 text-muted-foreground" />
           <p className="text-sm text-muted-foreground text-center">
             ลากวางรูปภาพที่นี่ หรือ{' '}
             <span className="text-primary font-medium">คลิกเพื่อเลือก</span>
+          </p>
+          <p className="text-xs text-muted-foreground text-center">
+            รูปแสดงเฉพาะในเครื่องของคุณ ไม่ถูกส่งขึ้นเว็บ และจะหายเมื่อรีเฟรชหน้า
           </p>
         </label>
       )}
@@ -65,9 +71,11 @@ export function GalleryGrid({ items, onAdd, allowUpload = false }: GalleryGridPr
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {items.map((item) => (
-          <div
+          <button
             key={item.id}
-            className="group relative aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer"
+            type="button"
+            aria-label={`ดูรูป ${item.caption ?? item.name}`}
+            className="group relative aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setLightbox(item)}
           >
             <img
@@ -83,37 +91,23 @@ export function GalleryGrid({ items, onAdd, allowUpload = false }: GalleryGridPr
                 {item.caption}
               </div>
             )}
-          </div>
+          </button>
         ))}
       </div>
 
       {/* Lightbox */}
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setLightbox(null)}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-4 right-4 text-white hover:bg-white/20"
-            onClick={() => setLightbox(null)}
-          >
-            <X className="size-5" />
-          </Button>
-          <img
-            src={lightbox.url}
-            alt={lightbox.caption ?? lightbox.name}
-            className="max-w-full max-h-[90vh] rounded-lg object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-          {lightbox.caption && (
-            <p className="absolute bottom-6 text-white text-sm bg-black/50 px-4 py-2 rounded-full">
-              {lightbox.caption}
-            </p>
-          )}
-        </div>
-      )}
+      <Dialog open={lightbox !== null} onOpenChange={(open) => !open && setLightbox(null)}>
+        {lightbox && (
+          <DialogContent className="w-fit sm:max-w-[90vw]" aria-describedby={undefined}>
+            <DialogTitle className="pr-8 truncate">{lightbox.caption ?? lightbox.name}</DialogTitle>
+            <img
+              src={lightbox.url}
+              alt={lightbox.caption ?? lightbox.name}
+              className="max-w-full max-h-[80vh] rounded-lg object-contain"
+            />
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   )
 }

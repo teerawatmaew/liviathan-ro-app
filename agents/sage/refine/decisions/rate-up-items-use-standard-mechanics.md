@@ -25,4 +25,5 @@ Rate Up item (`event_rateup_*`) จำลองอุปกรณ์ปกติ
 การบังคับ `noBreak/noLevelLoss = true` ใช้ได้เฉพาะ event item แบบ built-in (เช่น Ayothaya Helm, MP shadow)
 ซึ่งกำหนดผ่านข้อมูลของ item เอง ไม่ใช่ผ่าน toggle ของ page
 
-Rate Up เป็นของช่วงเวลา — ใส่ช่วงวันที่ของ event ใน comment/ชื่อ และพิจารณาถอดออกหรือซ่อนเมื่อหมด event
+Rate Up จัดซ้ำเรื่อย ๆ — **คงไว้แม้หมดรอบ** (เจ้าของโปรเจกต์ยืนยัน 2026-12-16) เมื่อมีรอบใหม่ให้เทียบตารางอัตรา, BSB
+และ Grade (`src/data/grade-rates.ts`) กับประกาศ แล้วอัปเดต `RATE_UP_PERIOD`

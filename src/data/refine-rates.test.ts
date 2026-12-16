@@ -82,7 +82,7 @@ describe('getSafetyLevel', () => {
 })
 
 describe('BSB_COSTS', () => {
-  it('has correct values for +7 through +13', () => {
+  it('has correct values for +7 through +14', () => {
     expect(BSB_COSTS[7]).toBe(1)
     expect(BSB_COSTS[8]).toBe(2)
     expect(BSB_COSTS[9]).toBe(4)
@@ -90,9 +90,10 @@ describe('BSB_COSTS', () => {
     expect(BSB_COSTS[11]).toBe(11)
     expect(BSB_COSTS[12]).toBe(16)
     expect(BSB_COSTS[13]).toBe(22)
+    expect(BSB_COSTS[14]).toBe(36)
   })
-  it('returns undefined for levels outside +7–+13 range', () => {
+  it('returns undefined for levels outside +7–+14 range', () => {
     expect(BSB_COSTS[6]).toBeUndefined()
-    expect(BSB_COSTS[14]).toBeUndefined()
+    expect(BSB_COSTS[15]).toBeUndefined()
   })
 })

@@ -57,6 +57,9 @@ export interface EventRefineItem {
   pityCaps?: (number | null)[]
 }
 
+/** ช่วงเวลาของ Grade & Refine Rate Up รอบล่าสุด — อัปเดตทุกครั้งที่มีรอบใหม่ */
+export const RATE_UP_PERIOD = '2–23 ธ.ค. 2569'
+
 export const EVENT_REFINE_ITEMS: EventRefineItem[] = [
   {
     id: 'event_ayothaya_helm',
@@ -120,7 +123,9 @@ export const EVENT_REFINE_ITEMS: EventRefineItem[] = [
     // ไม่มี pity mechanic
   },
 
-  // ── [Rate Up Event] Grade & Refine Rate Up + BSB (10–24 มิ.ย. 2569) ─────
+  // ── [Rate Up Event] Grade & Refine Rate Up + BSB ─────
+  // รอบล่าสุด: RATE_UP_PERIOD — อัตราเท่ากับรอบ 10–24 มิ.ย. 2569 ทุกช่อง
+  // ที่มา: https://ro.gnjoy.in.th/grade-refine-rate-up-event-2-december-2026/
   // กลไกมาตรฐาน (break / level-loss / BSB) ยังคงใช้อยู่
   // rates[]       = อัตราด้วยแร่ธรรมดา (ไอเท็มทั่วไปภายในเกม)
   // enrichedRates = อัตราด้วยแร่ Cash (Enriched/HD)

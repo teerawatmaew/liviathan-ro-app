@@ -131,7 +131,8 @@ export const REFINE_RATES: Record<RefineEquipType, RefineRateSet> = {
  * เพื่อป้องกันไม่ให้ตก refine level เมื่อล้มเหลว (ไม่รวม HD ore)
  *
  * Key = from-level (refine level ก่อน attempt)
- * ใช้ตั้งแต่ level +7 ขึ้นไปเท่านั้น
+ * ใช้ได้เฉพาะตีจาก +7 ถึง +14 — ขั้นอื่นใช้ BSB ไม่ได้ (ไม่มี key ในตาราง)
+ * ที่มา: https://ro.gnjoy.in.th/grade-refine-rate-up-event-2-december-2026/
  */
 export const BSB_COSTS: Record<number, number> = {
    7:  1,
@@ -141,11 +142,12 @@ export const BSB_COSTS: Record<number, number> = {
   11: 11,
   12: 16,
   13: 22,
+  14: 36,
 }
 
 /**
  * BSB ช่วงกิจกรรม (Blacksmith’s Blessing Event) — อัตราลดเมื่อเปิดอิเวนท์
- * ข้อมูลจากภาพ Blacksmith Blessing Event ที่ใช้ในเสิร์ฟเวอร์ ROlimit
+ * ที่มา: ตาราง Blacksmith Blessing Discount Event ในประกาศเดียวกับ BSB_COSTS
  */
 export const BSB_EVENT_COSTS: Record<number, number> = {
    7:  1,
@@ -155,9 +157,15 @@ export const BSB_EVENT_COSTS: Record<number, number> = {
   11:  7,
   12: 11,
   13: 16,
+  14: 22,
 }
 
 // ── Helper Functions ─────────────────────────────────────────────────────────
+
+/** จำนวน BSB ต่อครั้งที่ fromLevel หรือ null ถ้าขั้นนั้นใช้ BSB ไม่ได้ */
+export function getBsbCost(fromLevel: number, isEvent = false): number | null {
+  return (isEvent ? BSB_EVENT_COSTS : BSB_COSTS)[fromLevel] ?? null
+}
 
 /**
  * ดึงอัตราสำเร็จ (0–100) สำหรับ equipment type, level ปัจจุบัน และ material

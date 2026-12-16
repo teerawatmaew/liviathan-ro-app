@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BookOpen, Image, ArrowRight, Swords, ToggleLeft, Gem, Puzzle } from 'lucide-react'
+import { BookOpen, Image, ArrowRight, Swords, ToggleLeft, Gem, Puzzle, Hammer, Coins } from 'lucide-react'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,14 +17,6 @@ const toolLinks = [
   //   color: 'text-purple-500',
   //   bg: 'bg-purple-500/10',
   // },
-  {
-    title: 'คำนวณ Damage',
-    description: 'คำนวณ Damage สำหรับการโจมตีแบบต่าง ๆ',
-    icon: Swords,
-    url: PATHS.TOOLS_DAMAGE,
-    color: 'text-red-500',
-    bg: 'bg-red-500/10',
-  },
   {
     title: 'Central Lab Helper',
     description: 'แปลงเลข Switch + Boss Lookup + Countdown Timer',
@@ -48,6 +40,30 @@ const toolLinks = [
     url: PATHS.TOOLS_MP_JIGSAW,
     color: 'text-green-500',
     bg: 'bg-green-500/10',
+  },
+  {
+    title: 'Refine Simulator',
+    description: 'จำลองการตีบวก ดูจำนวนครั้ง แร่ และ BSB ที่ต้องใช้',
+    icon: Hammer,
+    url: PATHS.TOOLS_REFINE_SIMULATOR,
+    color: 'text-orange-500',
+    bg: 'bg-orange-500/10',
+  },
+  {
+    title: 'Zeny → Baht',
+    description: 'แปลง Zeny ↔ เงินบาท ตามอัตราตลาดที่กรอก',
+    icon: Coins,
+    url: PATHS.TOOLS_ZENY_CALCULATOR,
+    color: 'text-yellow-500',
+    bg: 'bg-yellow-500/10',
+  },
+  {
+    title: 'คำนวณ Damage',
+    description: 'กำลังพัฒนา — เร็ว ๆ นี้',
+    icon: Swords,
+    url: PATHS.TOOLS_DAMAGE,
+    color: 'text-red-500',
+    bg: 'bg-red-500/10',
   },
 ]
 

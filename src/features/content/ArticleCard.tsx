@@ -1,9 +1,7 @@
-import { Link } from 'react-router-dom'
 import { Calendar, Tag } from 'lucide-react'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { categoryLabel } from './data'
-import { PATHS } from '@/routes/paths'
 import type { Article } from '@/types'
 
 interface ArticleCardProps {
@@ -11,10 +9,8 @@ interface ArticleCardProps {
 }
 
 export function ArticleCard({ article }: ArticleCardProps) {
-  const detailPath = PATHS.CONTENT_DETAIL.replace(':slug', article.slug)
-
   return (
-    <Card className="flex flex-col overflow-hidden hover:shadow-md transition-shadow">
+    <Card className="flex flex-col overflow-hidden">
       {article.thumbnail && (
         <div className="aspect-video overflow-hidden bg-muted">
           <img
@@ -35,11 +31,15 @@ export function ArticleCard({ article }: ArticleCardProps) {
           <Badge variant="secondary" className="text-xs">
             {categoryLabel[article.category]}
           </Badge>
+          {/* ยังไม่มี route /content/:slug — เพิ่มลิงก์ที่ชื่อบทความเมื่อทำหน้าอ่านบทความแล้ว */}
+          {!article.content && (
+            <Badge variant="outline" className="text-xs">
+              เร็ว ๆ นี้
+            </Badge>
+          )}
         </div>
         <CardTitle className="text-base leading-snug line-clamp-2">
-          <Link to={detailPath} className="hover:text-primary transition-colors">
-            {article.title}
-          </Link>
+          {article.title}
         </CardTitle>
       </CardHeader>
 

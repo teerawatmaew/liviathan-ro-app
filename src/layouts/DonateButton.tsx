@@ -16,7 +16,7 @@ export default function DonateButton() {
       <Button
         size="sm"
         variant="outline"
-        className="gap-1.5 text-xs border-pink-500/40 text-pink-400 hover:bg-pink-500/10 hover:text-pink-300 hover:border-pink-400"
+        className="gap-1.5 text-xs border-pink-500/40 text-pink-700 dark:text-pink-400 hover:bg-pink-500/10 hover:text-pink-700 dark:hover:text-pink-300 hover:border-pink-400"
         onClick={() => setOpen(true)}
         aria-label="สนับสนุนผู้พัฒนา"
       >

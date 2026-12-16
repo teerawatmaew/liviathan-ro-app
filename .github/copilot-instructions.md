@@ -400,7 +400,7 @@ Sidebar ใน `MainLayout.tsx` แบ่งเป็น section:
 
 ---
 
-## 9. Existing Features (ณ พ.ย. 2026, v0.6.2)
+## 9. Existing Features (ณ ธ.ค. 2026, v0.7.2)
 
 | หน้า | Path | คำอธิบาย |
 |---|---|---|

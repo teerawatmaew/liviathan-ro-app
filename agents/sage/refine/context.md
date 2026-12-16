@@ -23,7 +23,7 @@
 
 ## BSB (Blacksmith's Blessing)
 
-**Definition:** ไอเทมกันลดขั้น/แตกเมื่อล้ม (`noLevelLoss`) จำนวนตาม `BSB_COSTS[fromLevel]` (+7 ถึง +13) หรือ `BSB_EVENT_COSTS` ช่วง event
+**Definition:** ไอเทมกันลดขั้น/แตกเมื่อล้ม (`noLevelLoss`) จำนวนตาม `BSB_COSTS[fromLevel]` (+7 ถึง +14 — ขั้นอื่นใช้ไม่ได้) หรือ `BSB_EVENT_COSTS` ช่วง event
 **Related:** noBreak
 
 ## Event item

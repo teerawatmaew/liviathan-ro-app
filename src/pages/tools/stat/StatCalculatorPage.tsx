@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useLocalStorage } from '@/hooks/use-local-storage'
 import { Label } from '@/components/ui/label'
@@ -55,7 +55,7 @@ export default function StatCalculatorPage() {
   const [jobId, setJobId] = useLocalStorage('lro-stat-job', jobsWithStats[0].id)
   const [stats, setStats] = useLocalStorage<StatSet>('lro-stat-stats', initialStats)
 
-  const job = useMemo(() => jobsWithStats.find((j) => j.id === jobId)!, [jobId])
+  const job = useMemo(() => jobsWithStats.find((j) => j.id === jobId) ?? jobsWithStats[0], [jobId])
 
   const result = useMemo(
     () => ({
@@ -71,8 +71,7 @@ export default function StatCalculatorPage() {
     [baseLevel, stats, job],
   )
 
-  function handleStat(key: keyof StatSet, raw: string) {
-    const val = Math.min(99, Math.max(1, parseInt(raw) || 1))
+  function handleStat(key: keyof StatSet, val: number) {
     setStats((prev) => ({ ...prev, [key]: val }))
   }
 
@@ -102,20 +101,17 @@ export default function StatCalculatorPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="base-level">Base Level</Label>
-                <Input
+                <NumberInput
                   id="base-level"
-                  type="number"
                   min={1}
                   max={99}
                   value={baseLevel}
-                  onChange={(e) =>
-                    setBaseLevel(Math.min(99, Math.max(1, parseInt(e.target.value) || 1)))
-                  }
+                  onValueChange={setBaseLevel}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="job">Job Class</Label>
-                <Select value={jobId} onValueChange={setJobId}>
+                <Select value={job.id} onValueChange={setJobId}>
                   <SelectTrigger id="job" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -136,13 +132,12 @@ export default function StatCalculatorPage() {
               {statKeys.map((key) => (
                 <div key={key} className="space-y-1.5">
                   <Label htmlFor={key}>{statLabel[key]}</Label>
-                  <Input
+                  <NumberInput
                     id={key}
-                    type="number"
                     min={1}
                     max={99}
                     value={stats[key]}
-                    onChange={(e) => handleStat(key, e.target.value)}
+                    onValueChange={(val) => handleStat(key, val)}
                   />
                 </div>
               ))}
@@ -167,10 +162,10 @@ export default function StatCalculatorPage() {
               {[
                 { label: 'HP', value: result.hp.toLocaleString(), color: 'text-red-500', tooltip: '(BaseLevel + VIT) × (HP Modifier + BaseLevel × 0.5)' },
                 { label: 'SP', value: result.sp.toLocaleString(), color: 'text-blue-500', tooltip: '(BaseLevel + INT) × (SP Modifier + BaseLevel × 0.1)' },
-                { label: 'ATK', value: result.atk.toLocaleString(), color: 'text-orange-500', tooltip: 'STR + floor(STR / 10)²' },
+                { label: 'ATK', value: result.atk.toLocaleString(), color: 'text-orange-700 dark:text-orange-500', tooltip: 'STR + floor(STR / 10)²' },
                 { label: 'MATK', value: result.matk.toLocaleString(), color: 'text-purple-500', tooltip: 'floor(INT² / 7)' },
-                { label: 'HIT', value: result.hit.toLocaleString(), color: 'text-yellow-600', tooltip: 'DEX + BaseLevel' },
-                { label: 'FLEE', value: result.flee.toLocaleString(), color: 'text-teal-500', tooltip: 'AGI + BaseLevel' },
+                { label: 'HIT', value: result.hit.toLocaleString(), color: 'text-yellow-700 dark:text-yellow-600', tooltip: 'DEX + BaseLevel' },
+                { label: 'FLEE', value: result.flee.toLocaleString(), color: 'text-teal-700 dark:text-teal-500', tooltip: 'AGI + BaseLevel' },
                 { label: 'DEF', value: result.def.toLocaleString(), color: 'text-zinc-500', tooltip: 'floor(VIT / 2)' },
                 { label: 'MDEF', value: result.mdef.toLocaleString(), color: 'text-indigo-500', tooltip: 'floor(INT / 4)' },
               ].map(({ label, value, color, tooltip }) => (

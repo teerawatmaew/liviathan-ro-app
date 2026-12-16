@@ -121,16 +121,27 @@ describe('rollOne', () => {
       const r = rollOne(7, { ...base, noLevelLoss: true })
       expect(r.bsbUsed).toBe(1)
     })
-    it('bsbUsed = 0 for levels with no BSB cost defined (e.g. level 14)', () => {
+    it('+14 ใช้ BSB 36 ชิ้น / ช่วงกิจกรรม 22 ชิ้น', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
-      const r = rollOne(14, { ...base, noLevelLoss: true })
-      expect(r.bsbUsed).toBe(0)
+      expect(rollOne(14, { ...base, noLevelLoss: true }).bsbUsed).toBe(36)
+      expect(rollOne(14, { ...base, noLevelLoss: true, useEventBsb: true }).bsbUsed).toBe(22)
+    })
+    it.each([6, 15])('+%i ใช้ BSB ไม่ได้ — ล้มเหลวตามกติกาปกติ', (lvl) => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      expect(rollOne(lvl, { ...base, noLevelLoss: true })).toMatchObject({ broke: true, newLevel: 0, bsbUsed: 0 })
+      expect(rollOne(lvl, { ...base, noLevelLoss: true, noBreak: true })).toMatchObject({ broke: false, newLevel: lvl - 1, bsbUsed: 0 })
+    })
+    it('Rate Up item ใช้ช่วง BSB เดียวกัน', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      const params = { ...base, equipType: 'event_rateup_weapon_lv4', noLevelLoss: true, useEventBsb: true }
+      expect(rollOne(6, params).broke).toBe(true)
+      expect(rollOne(10, params)).toMatchObject({ broke: false, newLevel: 10, bsbUsed: 4 })
     })
     it('noLevelLoss takes priority over isEtherType special fail', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
-      const r = rollOne(5, { ...base, equipType: 'weapon_lv5', oreType: 'normal', noLevelLoss: true })
+      const r = rollOne(8, { ...base, equipType: 'weapon_lv5', oreType: 'normal', noLevelLoss: true })
       expect(r.broke).toBe(false)
-      expect(r.newLevel).toBe(5) // stays, does not drop 3
+      expect(r.newLevel).toBe(8) // stays, does not drop 3
     })
   })
 

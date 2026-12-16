@@ -22,6 +22,33 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.7.2',
+    date: '2026-12-16',
+    changes: [
+      { type: 'feat', description: 'Grade Item: เพิ่มตารางอัตราสำเร็จการเสริม Grade (ปกติ / Rate Up) พร้อมวัตถุดิบ Zeny และ Blessed Etel Dust ต่อครั้ง' },
+      { type: 'improve', description: 'Refine Simulator: ตรวจอัตรา Rate Up รอบ 2–23 ธ.ค. 2569 แล้ว (เท่ารอบก่อน) และเปิด BSB กิจกรรมให้อัตโนมัติเมื่อเลือก Rate Up' },
+      { type: 'improve', description: 'Refine Simulator: เพิ่มจำนวน BSB สำหรับ +14 → +15 (ปกติ 36 ชิ้น / กิจกรรม 22 ชิ้น)' },
+      { type: 'fix', description: 'Refine Simulator: BSB ใช้ได้เฉพาะตีจาก +7 ถึง +14 ขั้นอื่นไม่ถูกป้องกันฟรีอีกต่อไป' },
+    ],
+  },
+  {
+    version: '0.7.1',
+    date: '2026-12-16',
+    changes: [
+      { type: 'fix', description: 'เมนู: ไฮไลต์เฉพาะหน้าที่เปิดอยู่ และปิดเองหลังเลือกหน้าบนมือถือ' },
+      { type: 'fix', description: 'เปลี่ยนหน้าแล้วเริ่มที่ด้านบนเสมอ ไม่ค้างกลางหน้า' },
+      { type: 'fix', description: 'Refine Simulator: รีเฟรชแล้วเริ่มจากขั้นที่ตั้งไว้ ไม่กลับไป +0 และล้างสถิติเมื่อเปลี่ยนประเภทอุปกรณ์' },
+      { type: 'fix', description: 'Refine Simulator: คอลัมน์ "แร่ที่ใช้" ตรงกับแร่ที่เลือก' },
+      { type: 'fix', description: 'Refine Simulator: อุปกรณ์ที่ยังไม่มีข้อมูลค่าตีแสดง "ยังไม่มีข้อมูล" แทน 0 Z' },
+      { type: 'fix', description: 'คำนวณ Stat / Item Cost: ลบตัวเลขในช่องแล้วพิมพ์ใหม่ได้ตามปกติ' },
+      { type: 'fix', description: 'บทความที่ยังไม่มีเนื้อหาแสดงป้าย "เร็ว ๆ นี้" แทนลิงก์ที่พาไปหน้า 404' },
+      { type: 'improve', description: 'หน้าแรก: เพิ่มทางลัดไป Refine Simulator และ Zeny → Baht' },
+      { type: 'improve', description: 'Light mode: ตัวหนังสือสีใน Refine Simulator และ Stat อ่านง่ายขึ้น' },
+      { type: 'improve', description: 'แกลเลอรี่: ปิดรูปด้วยปุ่ม Esc ได้ และแจ้งว่ารูปที่เลือกแสดงเฉพาะในเครื่อง' },
+      { type: 'improve', description: 'Zeny → Baht: แจ้งเตือนเมื่อกรอกจำนวนติดลบ' },
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-11-24',
     changes: [

@@ -3,6 +3,7 @@ import { Eraser, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -98,6 +99,7 @@ export default function ReformSection() {
               <div className="relative">
                 <Input
                   id="sd-price"
+                  aria-label="Shadowdecon ราคา/ชิ้น"
                   type="number"
                   min="0"
                   placeholder="0"
@@ -147,6 +149,7 @@ export default function ReformSection() {
                     <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0">Other</span>
                     <Input
                       placeholder="ชื่อ Item"
+                      aria-label="ชื่อ Item"
                       value={item.name}
                       onChange={e => updateItem(item.id, { name: e.target.value })}
                       className="w-44"
@@ -159,6 +162,7 @@ export default function ReformSection() {
                           min="0"
                           placeholder="0"
                           value={item.price || ''}
+                          aria-label="ราคา/ชิ้น"
                           onChange={e => {
                             const n = parseInt(e.target.value)
                             updateItem(item.id, { price: isNaN(n) ? 0 : Math.max(0, n) })
@@ -170,14 +174,11 @@ export default function ReformSection() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Label className="text-xs text-muted-foreground whitespace-nowrap">จำนวน</Label>
-                      <Input
-                        type="number"
-                        min="1"
+                      <NumberInput
+                        aria-label="จำนวน"
+                        min={1}
                         value={item.qty}
-                        onChange={e => {
-                          const n = parseInt(e.target.value)
-                          if (!isNaN(n) && n >= 1) updateItem(item.id, { qty: n })
-                        }}
+                        onValueChange={qty => updateItem(item.id, { qty })}
                         className="w-20 text-center"
                       />
                     </div>
@@ -188,7 +189,7 @@ export default function ReformSection() {
                       <p className="text-xs text-muted-foreground">{formatZeny(item.price)}/ชิ้น</p>
                     )}
                   </div>
-                  <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeItem(item.id)}>
+                  <Button size="icon" variant="ghost" aria-label="ลบรายการ" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeItem(item.id)}>
                     <Trash2 className="size-4" />
                   </Button>
                 </div>
@@ -214,14 +215,11 @@ export default function ReformSection() {
                   </Select>
                   <div className="flex items-center gap-1.5">
                     <Label className="text-xs text-muted-foreground whitespace-nowrap">จำนวน</Label>
-                    <Input
-                      type="number"
-                      min="1"
+                    <NumberInput
+                      aria-label="จำนวน"
+                      min={1}
                       value={item.qty}
-                      onChange={e => {
-                        const n = parseInt(e.target.value)
-                        if (!isNaN(n) && n >= 1) updateItem(item.id, { qty: n })
-                      }}
+                      onValueChange={qty => updateItem(item.id, { qty })}
                       className="w-20 text-center"
                     />
                   </div>
@@ -235,7 +233,7 @@ export default function ReformSection() {
                     <p className="text-xs text-muted-foreground">{formatZeny(Math.round(cost / item.qty))}/ชิ้น</p>
                   )}
                 </div>
-                <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeItem(item.id)}>
+                <Button size="icon" variant="ghost" aria-label="ลบรายการ" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeItem(item.id)}>
                   <Trash2 className="size-4" />
                 </Button>
               </div>

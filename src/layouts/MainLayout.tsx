@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useLocation } from 'react-router-dom'
+import { Outlet, NavLink, ScrollRestoration, useLocation } from 'react-router-dom'
 import { House, BookOpen, Image, Swords, ToggleLeft, Gem, Puzzle, Hammer, ChevronRight, Sparkles, ScrollText, Coins, Sun, Moon } from 'lucide-react'
 import DonateButton from '@/layouts/DonateButton'
 import { useTheme } from '@/hooks/use-theme'
@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import { PATHS } from '@/routes/paths'
 
@@ -68,6 +69,108 @@ const PAGE_LABELS: Record<string, string> = {
   [PATHS.COMING_SOON]: 'Coming Soon',
 }
 
+function AppSidebar() {
+  const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
+  // มือถือ: เมนูเป็น sheet ทับหน้าจอ ต้องปิดเองเมื่อเลือกหน้า
+  const closeMobile = () => setOpenMobile(false)
+
+  return (
+    <Sidebar>
+      <SidebarHeader className="px-4 py-3 border-b">
+        <div className="flex items-center gap-2.5">
+          <img
+            src="/images/logo/LVT.png"
+            alt="LiviathaN RO"
+            className="size-7 shrink-0"
+          />
+          <span className="text-base font-bold tracking-tight">
+            LiviathaN RO
+          </span>
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent>
+        {navSections.map((section) => (
+          <SidebarGroup key={section.label ?? '__home__'}>
+            {section.label && (
+              <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton asChild isActive={pathname === item.url}>
+                      <NavLink
+                        to={item.url}
+                        end={item.url === PATHS.HOME}
+                        onClick={closeMobile}
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <item.icon className="size-4" />
+                            <span>{item.title}</span>
+                            {isActive && (
+                              <ChevronRight className="ml-auto size-3 opacity-50" />
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname === PATHS.COMING_SOON}>
+                  <NavLink to={PATHS.COMING_SOON} onClick={closeMobile}>
+                    {({ isActive }) => (
+                      <>
+                        <Sparkles className="size-4" />
+                        <span>Coming Soon</span>
+                        {isActive && (
+                          <ChevronRight className="ml-auto size-3 opacity-50" />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="px-4 py-3 border-t space-y-3">
+        <div>
+          <p className="text-xs text-muted-foreground mb-1.5">ติดต่อเรา</p>
+          <a
+            href="https://www.facebook.com/maewtrw"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
+          >
+            <FacebookIcon className="size-4" />
+            <span>Facebook</span>
+          </a>
+        </div>
+        <NavLink
+          to={PATHS.CHANGELOG}
+          onClick={closeMobile}
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
+        >
+          LiviathaN RO © 2026 · v{__APP_VERSION__}
+        </NavLink>
+      </SidebarFooter>
+    </Sidebar>
+  )
+}
+
 export default function MainLayout() {
   const location = useLocation()
   const [theme, toggleTheme] = useTheme()
@@ -76,103 +179,15 @@ export default function MainLayout() {
   const showPageTitle = location.pathname !== PATHS.HOME && pageTitle !== null
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="px-4 py-3 border-b">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/images/logo/LVT.png"
-              alt="LiviathaN RO"
-              className="size-7 shrink-0"
-            />
-            <span className="text-base font-bold tracking-tight">
-              LiviathaN RO
-            </span>
-          </div>
-        </SidebarHeader>
-
-        <SidebarContent>
-          {navSections.map((section) => (
-            <SidebarGroup key={section.label ?? '__home__'}>
-              {section.label && (
-                <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
-              )}
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {section.items.map((item) => (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton asChild>
-                        <NavLink
-                          to={item.url}
-                          end={item.url === PATHS.HOME}
-                        >
-                          {({ isActive }) => (
-                            <>
-                              <item.icon className="size-4" />
-                              <span>{item.title}</span>
-                              {isActive && (
-                                <ChevronRight className="ml-auto size-3 opacity-50" />
-                              )}
-                            </>
-                          )}
-                        </NavLink>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
-          <SidebarGroup className="mt-auto">
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <NavLink to={PATHS.COMING_SOON}>
-                      {({ isActive }) => (
-                        <>
-                          <Sparkles className="size-4" />
-                          <span>Coming Soon</span>
-                          {isActive && (
-                            <ChevronRight className="ml-auto size-3 opacity-50" />
-                          )}
-                        </>
-                      )}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-
-        <SidebarFooter className="px-4 py-3 border-t space-y-3">
-          <div>
-            <p className="text-xs text-muted-foreground mb-1.5">ติดต่อเรา</p>
-            <a
-              href="https://www.facebook.com/maewtrw"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
-            >
-              <FacebookIcon className="size-4" />
-              <span>Facebook</span>
-            </a>
-          </div>
-          <NavLink
-            to={PATHS.CHANGELOG}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
-          >
-            LiviathaN RO © 2026 · v{__APP_VERSION__}
-          </NavLink>
-        </SidebarFooter>
-      </Sidebar>
+      <ScrollRestoration />
+      <AppSidebar />
 
       <SidebarInset>
         <header className="flex items-center gap-2 px-4 h-12 border-b shrink-0 sticky top-0 bg-background z-10">
           <SidebarTrigger />
           <div className="w-px h-4 bg-border" />
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className={`text-sm shrink-0 ${showPageTitle ? 'hidden sm:inline text-muted-foreground/60' : 'font-medium'}`}>
+            <span className={`text-sm shrink-0 ${showPageTitle ? 'hidden sm:inline text-muted-foreground' : 'font-medium'}`}>
               LiviathaN RO
             </span>
             {showPageTitle && (

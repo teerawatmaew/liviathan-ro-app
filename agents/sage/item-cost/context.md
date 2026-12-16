@@ -24,6 +24,11 @@
 **Definition:** สูตร Grade Item ใน `GRADE_RECIPES` — ค่า NPC (`npcZeny`) + วัตถุดิบ เช่น Etel Topaz = 200k + Etel Stone × 6 + Topaz × 1
 **Includes:** Etel Stone, Blessed Etel Dust, Etel Aquamarine/Topaz/Amethyst/Amber
 
+## Grade step
+
+**Definition:** การเสริม Grade ของอุปกรณ์ `No Grade → D → C → B → A` (อาวุธ Lv.5 / เกราะ Lv.2) ใน `src/data/grade-rates.ts` — อัตราขึ้นกับขั้นตีบวก มีค่าปกติและ Rate Up
+**Excludes:** Etel recipe (การคราฟต์วัตถุดิบ) — ค่า Zeny ของ Grade step เป็นคนละค่ากับ `npcZeny`
+
 ## Etel Stone pricing mode
 
 **Definition:** ราคา Etel Stone มาจาก "ราคาตลาด" (กรอกเอง) หรือ "คำนวณจาก Etel Dust" = 100,000 + 5 × ราคา Etel Dust (`calcEtelFromDust`)
