@@ -58,3 +58,9 @@
 | `item-cost` | `grade-rates-follow-official-announcement` |
 | `stat` (ใหม่) | `simplified-formulas-and-job-modifiers` |
 | `zeny` (ใหม่) | `market-rate-is-user-supplied` |
+
+### Hook และ CI
+
+- `.claude/hooks/knowledge-gate.mjs` — เตือนให้บันทึกความรู้เมื่อรอบนั้นแก้โค้ด เทียบจาก git จึงเห็นไฟล์ที่แก้ผ่าน script ด้วย
+- `scripts/check-sage.mjs` (`pnpm run check:sage`) — ตรวจ frontmatter และ index ของ decision ใช้ทั้งใน hook และ CI
+- `.github/workflows/ci.yml` — check:sage, lint, test, build · Node 22, pnpm 10.29.2 (ตรงกับเครื่องพัฒนา)

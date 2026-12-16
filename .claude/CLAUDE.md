@@ -33,6 +33,9 @@
 | คำศัพท์ของ domain | `agents/sage/<domain>/context.md` |
 | สิ่งที่ทำในแต่ละรอบ / ของค้าง | `docs/dev-session-YYYY-MM-DD.md` |
 
+**Hook** — `.claude/hooks/knowledge-gate.mjs` (ตั้งค่าใน `.claude/settings.json`) เทียบ git ตอนเริ่มกับตอนจบแต่ละรอบ
+แก้โค้ดแล้วไม่แตะ `agents/sage/` จะถูกกันไว้หนึ่งครั้ง: บันทึก / แก้ decision หรือตอบ "ไม่มีความรู้ใหม่" พร้อมเหตุผล
+
 ห้ามแก้ไฟล์ที่อยู่ใน `agents/sage/install-manifest.txt` หรือ `agents/sage/commands/` — `/sage-update` จะเขียนทับ
 
 ## Precedence
@@ -45,8 +48,10 @@
 pnpm dev          # http://localhost:5173
 pnpm test         # vitest run
 pnpm run lint
+pnpm run check:sage   # รูปแบบ decision ใน agents/sage
 pnpm run build    # tsc -b && vite build
 ```
 
-ก่อนส่งงาน: `pnpm test`, `pnpm run lint`, `pnpm run build` ต้องผ่านทั้งหมด
+ก่อนส่งงาน: `pnpm test`, `pnpm run lint`, `pnpm run check:sage`, `pnpm run build` ต้องผ่านทั้งหมด
+GitHub Actions (`.github/workflows/ci.yml`) รันชุดเดียวกันเมื่อ push เข้า `main` และทุก PR
 การเปลี่ยนที่ผู้ใช้เห็น ⇒ bump `package.json` + เพิ่ม entry หัว `src/data/changelog.ts`
