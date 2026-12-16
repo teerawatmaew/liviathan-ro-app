@@ -162,7 +162,7 @@ export default function StatCalculatorPage() {
               {[
                 { label: 'HP', value: result.hp.toLocaleString(), color: 'text-red-500', tooltip: '(BaseLevel + VIT) × (HP Modifier + BaseLevel × 0.5)' },
                 { label: 'SP', value: result.sp.toLocaleString(), color: 'text-blue-500', tooltip: '(BaseLevel + INT) × (SP Modifier + BaseLevel × 0.1)' },
-                { label: 'ATK', value: result.atk.toLocaleString(), color: 'text-orange-700 dark:text-orange-500', tooltip: 'STR + floor(STR / 10)²' },
+                { label: 'ATK', value: result.atk.toLocaleString(), color: 'text-orange-700 dark:text-orange-500', tooltip: 'STR + floor((STR / 10)²)' },
                 { label: 'MATK', value: result.matk.toLocaleString(), color: 'text-purple-500', tooltip: 'floor(INT² / 7)' },
                 { label: 'HIT', value: result.hit.toLocaleString(), color: 'text-yellow-700 dark:text-yellow-600', tooltip: 'DEX + BaseLevel' },
                 { label: 'FLEE', value: result.flee.toLocaleString(), color: 'text-teal-700 dark:text-teal-500', tooltip: 'AGI + BaseLevel' },

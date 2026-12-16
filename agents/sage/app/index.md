@@ -13,5 +13,11 @@
 | `decisions/pure-logic-files-with-colocated-tests.md` — logic คำนวณแยกเป็นไฟล์ `.ts` pure + `*.test.ts` ข้างกัน, UI ใช้ `useMemo` | proposed | warn |
 | `decisions/dark-variant-must-follow-class-toggle.md` — `index.css` ต้องมี `@custom-variant dark` ไม่งั้น `dark:` utilities ตาม OS ไม่ตาม toggle | proposed | warn |
 | `decisions/data-active-must-be-absent-when-false.md` — `data-active` ต้องเป็น `undefined` เมื่อไม่ active ไม่งั้น Tailwind v4 ถือว่า active ทุกปุ่ม | proposed | warn |
+| `decisions/commit-with-personal-email.md` — **commit ด้วยอีเมลส่วนตัว**; hash ก่อน 2026-12-16 ใช้ไม่ได้แล้ว | approved | block |
+| `decisions/number-input-keeps-draft-while-typing.md` — ช่องจำนวนเต็มใช้ `NumberInput` ห้าม clamp ใน `onChange` | proposed | warn |
+| `decisions/navigation-resets-scroll-and-closes-mobile-menu.md` — คง `<ScrollRestoration />` และ `closeMobile` ทุกลิงก์ในเมนู | proposed | warn |
+| `decisions/unfinished-content-has-no-link.md` — บทความ/แกลเลอรี่ที่ยังไม่เสร็จ ห้ามลิงก์ไปหน้าที่ไม่มี | proposed | warn |
+| `decisions/colored-text-needs-light-and-dark-shade.md` — สีตัวหนังสือเขียนคู่ light / `dark:` และคง `color-scheme` | proposed | warn |
+| `decisions/vite-config-imports-from-vitest-config.md` — import จาก `vitest/config` ไม่งั้น build บน Vercel ไม่ผ่าน | proposed | warn |
 | `skills/tailwind-v4-css-first-tokens.md` | proposed | advise |
 | `skills/derive-during-render-not-effects.md` | proposed | advise |

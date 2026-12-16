@@ -1,0 +1,17 @@
+---
+id: count-materials-per-attempt-and-flag-unknown-zeny
+type: convention
+title: "นับแร่ตามจำนวนจริงต่อครั้ง และไม่แสดง 0 Z เมื่อไม่มีข้อมูลค่าตี"
+domain: refine
+status: proposed
+enforcement: warn
+applies_to: [refine, "src/pages/tools/refine-simulator/RefineSimulatorPage.tsx", "src/data/event-refine-items.ts"]
+source: ai
+timestamp: 2026-12-16T00:00:00Z
+---
+
+- built-in event item ใช้ `oreCount(fromLevel)` ต่อครั้ง (เคยนับเป็น 1 ทุกครั้ง — แก้ใน v0.5.0) · อุปกรณ์มาตรฐานนับครั้งละ 1
+- มีค่าตี (Zeny) เฉพาะ built-in event item ⇒ อุปกรณ์มาตรฐานและ Rate Up (`zenyCost: 0`) แสดง **"ยังไม่มีข้อมูล"** ไม่ใช่ `0 Z`
+- การตีทีละครั้ง (`handleSingleAttempt`) และแบบชุด (`handleBatchRun`) รวมสถิติแยกกัน ⇒ แก้วิธีนับต้องแก้ทั้งสองที่
+
+ของค้าง: ยังไม่มีแหล่งข้อมูลค่าตีของอุปกรณ์มาตรฐาน

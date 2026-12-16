@@ -42,3 +42,19 @@
 
 - [ ] ค่าตี (Zeny) ของอุปกรณ์มาตรฐานยังไม่มีข้อมูล
 - [ ] [Event] Broken Armor และ Orrivane Crown Enchant ในประกาศรอบนี้ยังไม่ได้ทำ (ประกาศไม่ได้บอกอัตราเฉพาะของ Broken Armor)
+- [x] Stat: tooltip ของ ATK เขียนสูตรไม่ตรงกับโค้ด — แก้ใน v0.7.3
+- [ ] review knowledge ที่เป็น `status: proposed`
+
+## งานภายใน (ไม่ลง changelog)
+
+- แก้อีเมลใน commit เก่าจากอีเมลบริษัทเป็นอีเมลส่วนตัว ทุก branch แล้ว force push — โค้ด วันที่ และข้อความ commit ไม่เปลี่ยน
+  แต่ hash เปลี่ยนทั้งหมด จึงแก้ hash ที่อ้างใน docs และ knowledge แล้ว
+- ไล่ git log เก็บความรู้ที่ยังไม่ได้บันทึก (แหล่งหลักคือ commit และโค้ดปัจจุบัน)
+
+| Domain | Entry ใหม่ |
+|---|---|
+| `app` | `commit-with-personal-email`, `number-input-keeps-draft-while-typing`, `navigation-resets-scroll-and-closes-mobile-menu`, `unfinished-content-has-no-link`, `colored-text-needs-light-and-dark-shade`, `vite-config-imports-from-vitest-config` |
+| `refine` | `simulation-state-follows-settings`, `count-materials-per-attempt-and-flag-unknown-zeny` |
+| `item-cost` | `grade-rates-follow-official-announcement` |
+| `stat` (ใหม่) | `simplified-formulas-and-job-modifiers` |
+| `zeny` (ใหม่) | `market-rate-is-user-supplied` |

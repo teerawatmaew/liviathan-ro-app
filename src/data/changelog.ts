@@ -22,6 +22,13 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.7.3',
+    date: '2026-12-16',
+    changes: [
+      { type: 'fix', description: 'คำนวณ Stat: แก้คำอธิบายสูตร ATK ให้ตรงกับค่าที่คำนวณจริง (ผลคำนวณไม่เปลี่ยน)' },
+    ],
+  },
+  {
     version: '0.7.2',
     date: '2026-12-16',
     changes: [

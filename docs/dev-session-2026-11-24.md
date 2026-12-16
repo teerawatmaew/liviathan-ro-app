@@ -5,7 +5,7 @@
 ติดตั้ง **Sage** (cognition protocol สำหรับ AI agents) พร้อมบันทึกความรู้ของโปรเจกต์ลง `agents/sage/`
 และแก้ปัญหาที่ทำให้ `main` build / test / lint ไม่ผ่าน
 
-Commits: `59f6ecd` (Sage + knowledge), `9bb7ace` (code fixes), และ commit ปิดงาน (CLAUDE.md, v0.6.2, docs)
+Commits: `fa90a95` (Sage + knowledge), `ecec1bc` (code fixes), และ commit ปิดงาน (CLAUDE.md, v0.6.2, docs)
 
 ## Release: v0.6.2
 
@@ -36,7 +36,7 @@ Commits: `59f6ecd` (Sage + knowledge), `9bb7ace` (code fixes), และ commit 
 
 - **docs** `.github/copilot-instructions.md` — เพิ่ม route `/tools/zeny-calculator`, `/changelog` และลิงก์ไป `agents/sage/`
 - **fix** กู้ `src/pages/content/ContentPage.tsx` ที่ถูกลบใน working tree (ยังถูกอ้างจาก routes, sidebar, HomePage → build พัง)
-- **test** `mpJigsawLogic.test.ts` — อัปเดตค่า Box 1 `fromFirst100` 32 → 31 ให้ตรงกับข้อมูลที่แก้ใน `7db3c97`
+- **test** `mpJigsawLogic.test.ts` — อัปเดตค่า Box 1 `fromFirst100` 32 → 31 ให้ตรงกับข้อมูลที่แก้ใน `c9f514c`
 - **refactor** `use-mobile.ts` → `useSyncExternalStore` (แก้ lint `react-hooks/set-state-in-effect`)
 - **chore** `eslint.config.js` — ปิด `react-refresh/only-export-components` เฉพาะ `src/components/ui/**` (shadcn export variants คู่ component)
 

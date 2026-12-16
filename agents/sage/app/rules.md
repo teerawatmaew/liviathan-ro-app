@@ -36,6 +36,7 @@ React 19 · react-router-dom v7 (`createBrowserRouter`) · Vite 8 · TypeScript 
 | `useTheme()` | `[theme, toggle]`, key `lro-theme`, default `dark` |
 | `cn()` (`src/lib/utils.ts`) | รวม className (clsx + tailwind-merge) |
 | `src/components/ui/*` | shadcn: badge, button, card, dialog, input, label, page-loader, select, separator, sheet, sidebar, skeleton, textarea, tooltip |
+| `src/data/{mvps,status-effects,cities,episodes,equipment,weapons}.ts` | ข้อมูลเกมที่เตรียมไว้ **ยังไม่มีหน้าไหนใช้** (2026-12-16) — ใช้ก่อนสร้างข้อมูลใหม่ แต่ต้องตรวจความถูกต้องก่อน |
 | `formatZeny()` (`pages/tools/item-cost-calculator/types.ts`) | format ตัวเลข Zeny |
 | `src/data/refine-rates.ts`, `event-refine-items.ts` | ดู domain [`refine`](../refine/index.md) |
 

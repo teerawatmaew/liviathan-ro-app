@@ -19,4 +19,6 @@ input ของ calculator/simulator ที่ผู้ใช้อยากใ�
 - key ต้องไม่ซ้ำข้ามหน้า และ**อย่าเปลี่ยนชื่อ key เดิม** (ผู้ใช้จะเสียค่าที่บันทึกไว้)
 - ถ้าเปลี่ยน shape ของค่า (เช่นเพิ่ม field ใน object หรือเปลี่ยน union ของ id) ค่าเก่าใน localStorage จะถูก parse
   มาตรงๆ ไม่มี validation ⇒ ต้อง fallback เอง (เช่นเช็คว่า id ยังมีอยู่ใน list) หรือเปลี่ยนเป็น key ใหม่
+- ตัวอย่างที่เคย crash (แก้ใน v0.7.1): อาชีพใน `lro-stat-job` และ event item ใน `lro-refine-equipType` ถูกถอดออกจากข้อมูล
+  ⇒ ตอนนี้ทั้งสองหน้ากลับไปใช้ค่าเริ่มต้นเมื่อหา id ไม่เจอ
 - ผลลัพธ์ที่ derive ได้ ไม่ต้อง persist — persist เฉพาะ input

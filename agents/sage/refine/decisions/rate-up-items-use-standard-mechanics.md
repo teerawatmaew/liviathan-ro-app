@@ -20,7 +20,7 @@ Rate Up item (`event_rateup_*`) จำลองอุปกรณ์ปกติ
 - `zenyCost: 0`, ไม่มี pity
 
 ใน UI ผู้ใช้ต้องเปิด/ปิด noBreak / BSB / event BSB ได้เองเหมือนอุปกรณ์ปกติ — ห้าม page บังคับเป็น `true`
-เมื่อเลือก event item (บั๊กใน 0.6.0 ที่ทำให้ Rate Up ไม่ลดขั้น/ไม่แตกเลย แก้ใน 0.6.1, commit 9a2da33)
+เมื่อเลือก event item (บั๊กใน 0.6.0 ที่ทำให้ Rate Up ไม่ลดขั้น/ไม่แตกเลย แก้ใน 0.6.1, commit 32d0363)
 
 การบังคับ `noBreak/noLevelLoss = true` ใช้ได้เฉพาะ event item แบบ built-in (เช่น Ayothaya Helm, MP shadow)
 ซึ่งกำหนดผ่านข้อมูลของ item เอง ไม่ใช่ผ่าน toggle ของ page
