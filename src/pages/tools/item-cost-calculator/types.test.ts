@@ -2,26 +2,16 @@ import { describe, it, expect } from 'vitest'
 import {
   calcBreakdown,
   nextId,
-  parsePrice,
+  calcItemCost,
   isCalcItem,
   isGradeCalcItem,
   getUnpricedReformMaterials,
   calcReformTotal,
   calcGradeItemCost,
-  formatZeny,
   CRAFT_ZENY,
 } from './types'
-import type { CalcItem, GradeMaterialPrices } from './types'
-
-// ─── formatZeny ──────────────────────────────────────────────────────────────
-
-describe('formatZeny', () => {
-  it('formats with commas and z suffix', () => {
-    expect(formatZeny(1_000_000)).toBe('1,000,000z')
-    expect(formatZeny(999)).toBe('999z')
-    expect(formatZeny(0)).toBe('0z')
-  })
-})
+import type { PriceBook } from '@/features/prices/createPriceStore'
+import type { CalcItem } from './types'
 
 // ─── calcBreakdown ───────────────────────────────────────────────────────────
 
@@ -108,36 +98,44 @@ describe('calcReformTotal', () => {
   })
 })
 
-// ─── ราคาที่ผู้ใช้กรอก ────────────────────────────────────────────────────────
+// ─── ต้นทุนและวัตถุดิบที่ยังไม่มีราคา ─────────────────────────────────────────
 
-describe('parsePrice', () => {
-  it('อ่านจำนวนเต็ม ปัดเศษทิ้ง และรองรับ 1e6', () => {
-    expect(parsePrice('50000')).toBe(50_000)
-    expect(parsePrice('12.9')).toBe(12)
-    expect(parsePrice('1e6')).toBe(1_000_000)
+const stone: CalcItem = { id: 1, category: 'enhancement', type: 'Armor', grade: 'Supreme', qty: 1 }
+const other = (name: string, price: number, qty = 1): CalcItem => ({ id: 2, category: 'other', name, price, qty })
+const material = (name: string, qty = 1): CalcItem => ({ id: 3, category: 'material', name, qty })
+
+describe('calcItemCost', () => {
+  const prices = { Shadowdecon: '1000', Zelunium: '500' }
+
+  it('วัตถุดิบและ Enhancement Stone ใช้ราคากลาง', () => {
+    expect(calcItemCost(material('Zelunium', 4), prices)).toBe(2_000)
+    expect(calcItemCost(stone, prices)).toBe(740_000 + 27 * 1_000)
   })
 
-  it('ว่าง / ติดลบ / อ่านไม่ได้ → 0', () => {
-    for (const raw of ['', '-50000', 'abc', undefined]) expect(parsePrice(raw)).toBe(0)
+  it('รายการที่พิมพ์เองใช้ราคาของแถว แม้ชื่อตรงกับราคากลาง', () => {
+    expect(calcItemCost(other('Zelunium', 9, 2), prices)).toBe(18)
+  })
+
+  it('ไม่มีราคา หรือราคาติดลบ → 0', () => {
+    expect(calcItemCost(material('Zelunium', 4), {})).toBe(0)
+    expect(calcItemCost(material('Zelunium', 4), { Zelunium: '-5' })).toBe(0)
   })
 })
 
 describe('getUnpricedReformMaterials', () => {
-  const stone: CalcItem = { id: 1, category: 'enhancement', type: 'Armor', grade: 'Supreme', qty: 1 }
-  const other = (name: string, price: number, qty = 1): CalcItem => ({ id: 2, category: 'other', name, price, qty })
-
-  it('รวม Shadowdecon และวัตถุดิบอื่นที่ราคาเป็น 0', () => {
-    expect([...getUnpricedReformMaterials([stone, other('Zelunium', 0, 4), other('', 0)], 0)]).toEqual([
+  it('รวม Shadowdecon วัตถุดิบ และรายการที่พิมพ์เองที่ไม่มีราคา', () => {
+    expect([...getUnpricedReformMaterials([stone, material('Zelunium', 4), other('', 0)], {})]).toEqual([
       ['Shadowdecon', 27], ['Zelunium', 4], ['(ไม่มีชื่อ)', 1],
     ])
   })
 
   it('ชื่อเดียวกันรวมจำนวน', () => {
-    expect(getUnpricedReformMaterials([stone, other('Shadowdecon', 0, 3)], 0).get('Shadowdecon')).toBe(30)
+    expect(getUnpricedReformMaterials([stone, material('Shadowdecon', 3)], {}).get('Shadowdecon')).toBe(30)
   })
 
   it('ใส่ราคาครบ → ว่าง', () => {
-    expect(getUnpricedReformMaterials([stone, other('Zelunium', 500)], 1000).size).toBe(0)
+    const prices = { Shadowdecon: '1000', Zelunium: '500' }
+    expect(getUnpricedReformMaterials([stone, material('Zelunium'), other('x', 5)], prices).size).toBe(0)
   })
 })
 
@@ -147,6 +145,7 @@ describe('isCalcItem / isGradeCalcItem', () => {
   it('รับรายการที่ถูกต้อง', () => {
     expect(isCalcItem({ id: 1, category: 'enhancement', type: 'Armor', grade: 'Low', qty: 1 })).toBe(true)
     expect(isCalcItem({ id: 1, category: 'other', name: '', price: 0, qty: 1 })).toBe(true)
+    expect(isCalcItem({ id: 1, category: 'material', name: 'Zelunium', qty: 1 })).toBe(true)
     expect(isGradeCalcItem({ id: 1, recipe: 'Etel Stone', qty: 1 })).toBe(true)
   })
 
@@ -155,6 +154,7 @@ describe('isCalcItem / isGradeCalcItem', () => {
     expect(isCalcItem({ id: 1, category: 'enhancement', type: 'Armor', grade: 'OldGrade', qty: 1 })).toBe(false)
     expect(isCalcItem({ id: 1, category: 'other', name: 'x', qty: 1 })).toBe(false)
     expect(isCalcItem({ id: 1, category: 'other', name: 'x', price: 0, qty: 0 })).toBe(false)
+    expect(isCalcItem({ id: 1, category: 'material', qty: 1 })).toBe(false)
     expect(isGradeCalcItem(null)).toBe(false)
     expect(isGradeCalcItem({ id: 1, recipe: 'toString', qty: 1 })).toBe(false)
   })
@@ -162,7 +162,7 @@ describe('isCalcItem / isGradeCalcItem', () => {
 
 // ─── calcGradeItemCost ───────────────────────────────────────────────────────
 
-const zeroPrices: GradeMaterialPrices = {
+const zeroPrices: PriceBook = {
   'Etel Dust': '0',
   'Etel Stone': '0',
   'Blacksmith Blessing': '0',

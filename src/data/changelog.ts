@@ -22,6 +22,15 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.9.0',
+    date: '2026-12-17',
+    changes: [
+      { type: 'feat', description: 'ราคากลาง: กรอกราคาวัตถุดิบครั้งเดียว ใช้ร่วมกันทั้ง Item Cost Calculator (ทั้งสองแท็บ) และ Refine Simulator — ราคาที่เคยกรอกไว้ถูกย้ายมาให้อัตโนมัติ' },
+      { type: 'feat', description: 'Refine Simulator: แสดงต้นทุนแร่และ BSB ที่ใช้ไปเป็น Zeny และเป็นบาทตามอัตราที่กรอกไว้ในหน้า Zeny' },
+      { type: 'fix', description: 'Item Cost Calculator: บนมือถือ ยอดของแต่ละแถวไม่ทับช่องกรอกแล้ว' },
+    ],
+  },
+  {
     version: '0.8.1',
     date: '2026-12-17',
     changes: [

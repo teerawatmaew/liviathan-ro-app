@@ -37,7 +37,8 @@ React 19 · react-router-dom v7 (`createBrowserRouter`) · Vite 8 · TypeScript 
 | `cn()` (`src/lib/utils.ts`) | รวม className (clsx + tailwind-merge) |
 | `src/components/ui/*` | shadcn: badge, button, card, dialog, input, label, page-loader, select, separator, sheet, sidebar, skeleton, textarea, tooltip |
 | `src/data/{mvps,status-effects,cities,episodes,equipment,weapons}.ts` | ข้อมูลเกมที่เตรียมไว้ **ยังไม่มีหน้าไหนใช้** (2026-12-16) — ใช้ก่อนสร้างข้อมูลใหม่ แต่ต้องตรวจความถูกต้องก่อน |
-| `formatZeny()`, `parsePrice()` (`pages/tools/item-cost-calculator/types.ts`) | format ตัวเลข Zeny · อ่านราคาที่ผู้ใช้กรอก (ติดลบ/ว่าง = 0) |
+| `formatZeny()`, `parsePrice()`, `parseRate()`, `zenyToBaht()` (`src/lib/zeny.ts`) | format ตัวเลข Zeny · อ่านราคาที่ผู้ใช้กรอก (ติดลบ/ว่าง = 0) · แปลงเป็นบาท |
+| `usePrices()`, `PriceInput`, `UnpricedNotice` (`src/features/prices/`) | ราคากลางของทุกเครื่องมือ — ดู `decisions/shared-price-book.md` |
 | `src/data/refine-rates.ts`, `event-refine-items.ts` | ดู domain [`refine`](../refine/index.md) |
 
 ## Rules

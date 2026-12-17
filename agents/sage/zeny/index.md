@@ -2,7 +2,8 @@
 
 Zeny ↔ Baht Calculator (`/tools/zeny-calculator`) — แปลง Zeny เป็นเงินบาทและกลับกัน
 
-Code: `src/pages/tools/zeny-calculator/ZenyCalculatorPage.tsx` (logic ยังอยู่ในหน้า ไม่มี test)
+Code: `src/pages/tools/zeny-calculator/ZenyCalculatorPage.tsx` (แปลงอัตราอยู่ใน `src/lib/zeny.ts` มี test · ส่วนจัดการช่องกรอกยังอยู่ในหน้า)
+อัตราที่กรอก (`lro-zeny-rate`) ถูกใช้ใน Refine Simulator เพื่อแสดงต้นทุนเป็นบาทด้วย
 
 | Entry | Status | Enforcement |
 | --- | --- | --- |

@@ -1,18 +1,11 @@
+import type { PriceBook } from '@/features/prices/createPriceStore'
+import { parsePrice } from '@/lib/zeny'
+
 // ─── Shared utility ────────────────────────────────────────────────────────────
 
 /** id ถัดไปของรายการ — คิดจาก id สูงสุดในรายการ เพื่อไม่ชนกับรายการที่โหลดจาก localStorage */
 export function nextId(items: readonly { id: number }[]): number {
   return items.reduce((max, item) => Math.max(max, item.id), 0) + 1
-}
-
-export function formatZeny(n: number): string {
-  return n.toLocaleString('en-US') + 'z'
-}
-
-/** ราคาที่ผู้ใช้กรอก → จำนวนเต็ม ≥ 0 (ว่าง / ติดลบ / อ่านไม่ได้ = 0 คือยังไม่ใส่ราคา) */
-export function parsePrice(raw: string | undefined): number {
-  const n = Math.floor(Number(raw))
-  return Number.isFinite(n) && n > 0 ? n : 0
 }
 
 /** ส่วนที่ทุกรายการใน localStorage ต้องมี: id และจำนวนอย่างน้อย 1 */
@@ -35,6 +28,15 @@ export interface EnhancementItem {
   qty: number
 }
 
+/** วัตถุดิบที่รู้จัก — ราคามาจากราคากลาง ไม่เก็บในรายการ */
+export interface MaterialItem {
+  id: number
+  category: 'material'
+  name: string
+  qty: number
+}
+
+/** รายการที่ผู้ใช้พิมพ์ชื่อเอง — ราคาเป็นของแถวนั้น */
 export interface OtherItem {
   id: number
   category: 'other'
@@ -43,7 +45,7 @@ export interface OtherItem {
   qty: number
 }
 
-export type CalcItem = EnhancementItem | OtherItem
+export type CalcItem = EnhancementItem | MaterialItem | OtherItem
 
 export const TYPES: ItemType[] = ['Weapon', 'Armor', 'Accessory']
 export const GRADES: Grade[] = ['Low', 'Medium', 'High', 'Supreme']
@@ -54,9 +56,9 @@ export function isCalcItem(value: unknown): value is CalcItem {
   if (value.category === 'enhancement') {
     return TYPES.includes(value.type as ItemType) && GRADES.includes(value.grade as Grade)
   }
-  return value.category === 'other'
-    && typeof value.name === 'string'
-    && typeof value.price === 'number' && value.price >= 0
+  if (typeof value.name !== 'string') return false
+  return value.category === 'material'
+    || value.category === 'other' && typeof value.price === 'number' && value.price >= 0
 }
 
 export const CRAFT_ZENY: Record<Grade, number> = {
@@ -116,14 +118,23 @@ export function calcReformTotal(breakdown: Breakdown, shadowdeconPrice: number):
   return breakdown.zenyCraft + breakdown.shadowdecon * shadowdeconPrice
 }
 
+/** ต้นทุนของ 1 รายการ (วัตถุดิบที่ยังไม่มีราคานับเป็น 0) */
+export function calcItemCost(item: CalcItem, prices: PriceBook): number {
+  if (item.category === 'other') return item.price * item.qty
+  if (item.category === 'material') return parsePrice(prices[item.name]) * item.qty
+  return calcReformTotal(calcBreakdown(item.grade, item.qty), parsePrice(prices.Shadowdecon))
+}
+
 /** วัตถุดิบที่ยังไม่ได้ใส่ราคา (ชื่อ → จำนวน) — ไม่ถูกรวมในยอด ต้องเตือนผู้ใช้ */
-export function getUnpricedReformMaterials(items: readonly CalcItem[], shadowdeconPrice: number): Map<string, number> {
+export function getUnpricedReformMaterials(items: readonly CalcItem[], prices: PriceBook): Map<string, number> {
   const unpriced = new Map<string, number>()
   const add = (name: string, qty: number) => unpriced.set(name, (unpriced.get(name) ?? 0) + qty)
   for (const item of items) {
     if (item.category === 'other') {
       if (item.price === 0) add(item.name.trim() || '(ไม่มีชื่อ)', item.qty)
-    } else if (shadowdeconPrice === 0) {
+    } else if (item.category === 'material') {
+      if (parsePrice(prices[item.name]) === 0) add(item.name, item.qty)
+    } else if (parsePrice(prices.Shadowdecon) === 0) {
       add('Shadowdecon', calcBreakdown(item.grade, item.qty).shadowdecon)
     }
   }
@@ -175,8 +186,6 @@ export const GRADE_MATERIAL_INPUTS: { key: GradeMaterial; label: string; emoji: 
   { key: 'Amber',               label: 'Amber',               emoji: '🟠' },
 ]
 
-export type GradeMaterialPrices = Record<GradeMaterial, string>
-
 export interface GradeCalcItem {
   id: number
   recipe: GradeRecipeName
@@ -191,7 +200,7 @@ export function isGradeCalcItem(value: unknown): value is GradeCalcItem {
 export function calcGradeItemCost(
   recipe: GradeRecipeName,
   qty: number,
-  prices: GradeMaterialPrices,
+  prices: PriceBook,
   calcEtelFromDust: boolean,
 ): { total: number; npcZeny: number; materialLines: { label: string; qty: number; unitPrice: number; subtotal: number }[] } {
   const r = GRADE_RECIPES[recipe]

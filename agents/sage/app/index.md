@@ -11,6 +11,7 @@
 | `decisions/lazy-pages-reload-once-on-missing-chunk.md` — ทุกหน้าใช้ `lazy(withReload(…))`; ไฟล์หน้าหายหลัง deploy ให้รีเฟรชเองหนึ่งครั้ง | proposed | warn |
 | `decisions/release-bumps-version-and-changelog.md` — ทุก release: bump `package.json` + entry ใหม่หัว `src/data/changelog.ts` + conventional commit | approved | warn |
 | `decisions/persist-ui-state-with-lro-keys.md` — state ที่ผู้ใช้อยากให้จำ ใช้ `useLocalStorage('lro-<page>-<field>')` | approved | advise |
+| `decisions/shared-price-book.md` — ราคาไอเทมทุกเครื่องมือใช้ `lro-prices` ชุดเดียวผ่าน `usePrices` / `PriceInput`, key = ชื่อไอเทมในเกม | proposed | warn |
 | `decisions/pure-logic-files-with-colocated-tests.md` — logic คำนวณแยกเป็นไฟล์ `.ts` pure + `*.test.ts` ข้างกัน, UI ใช้ `useMemo` | approved | warn |
 | `decisions/dark-variant-must-follow-class-toggle.md` — `index.css` ต้องมี `@custom-variant dark` ไม่งั้น `dark:` utilities ตาม OS ไม่ตาม toggle | approved | warn |
 | `decisions/data-active-must-be-absent-when-false.md` — `data-active` ต้องเป็น `undefined` เมื่อไม่ active ไม่งั้น Tailwind v4 ถือว่า active ทุกปุ่ม | approved | warn |

@@ -18,9 +18,7 @@ timestamp: 2026-11-24T00:00:00Z
 
 - แถวรายการแสดง `+ Shadowdecon × N` (สี amber) เมื่อยังไม่มีราคา Shadowdecon · แถว Other แสดง "ยังไม่ใส่ราคา"
 - ใต้ยอดรวมแสดงกล่องเตือน amber: "ยอดรวมยังไม่รวม…" พร้อมรายชื่อ + จำนวนวัตถุดิบที่ไม่มีราคา
-  (Reform: `getUnpricedReformMaterials` = Shadowdecon + Other ทุกตัวที่ราคา 0 · Grade: ทุก `materialLines` ที่ `unitPrice === 0`)
+  (Reform: `getUnpricedReformMaterials` = Shadowdecon + วัตถุดิบ + Other ที่ราคา 0 · Grade: ทุก `materialLines` ที่ `unitPrice === 0`)
 - ไม่ซ่อนยอดรวม — ผู้ใช้บางคนต้องการดูเฉพาะค่าคราฟต์/NPC
 
-เพิ่มรายการจาก preset ต้องส่งราคา Shadowdecon ไปด้วยเหมือนการเพิ่มเอง (เคยหลุด — แก้ใน v0.3.0)
-
-ฟีเจอร์คำนวณต้นทุนใหม่ที่มีราคาให้กรอก ควรทำแบบเดียวกัน
+ฟีเจอร์คำนวณต้นทุนใหม่ที่มีราคาให้กรอก ต้องทำแบบเดียวกันด้วย `<UnpricedNotice>` (Refine Simulator ใช้แล้ว — v0.9.0)

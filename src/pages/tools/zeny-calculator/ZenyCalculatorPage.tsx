@@ -18,13 +18,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ArrowLeftRight } from 'lucide-react'
+import { parseRate, zenyToBaht } from '@/lib/zeny'
 
 type InputUnit = 'M' | 'zeny'
-
-function parseRate(val: string): number | null {
-  const r = parseFloat(val)
-  return isNaN(r) || r <= 0 ? null : r
-}
 
 function toZeny(raw: number, unit: InputUnit): number {
   return unit === 'M' ? raw * 1_000_000 : raw
@@ -68,7 +64,7 @@ export default function ZenyCalculatorPage() {
       const raw = parseFloat(zenyInput)
       if (!isNaN(raw) && raw >= 0) {
         const z = toZeny(raw, unit)
-        setBahtInput(String(parseFloat(((z / 1_000_000) * r).toFixed(4))))
+        setBahtInput(String(parseFloat(zenyToBaht(z, r).toFixed(4))))
       }
     }
   }
@@ -79,7 +75,7 @@ export default function ZenyCalculatorPage() {
     const raw = parseFloat(val)
     if (isNaN(raw) || raw < 0) { setBahtInput(''); return }
     const z = toZeny(raw, unit)
-    setBahtInput(String(parseFloat(((z / 1_000_000) * rate).toFixed(4))))
+    setBahtInput(String(parseFloat(zenyToBaht(z, rate).toFixed(4))))
   }
 
   function handleBahtChange(val: string) {

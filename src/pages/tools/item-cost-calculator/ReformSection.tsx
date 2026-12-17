@@ -7,10 +7,14 @@ import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { PriceInput } from '@/features/prices/PriceInput'
+import { UnpricedNotice } from '@/features/prices/UnpricedNotice'
+import { usePrices } from '@/features/prices/usePrices'
+import { formatZeny, parsePrice } from '@/lib/zeny'
 import {
-  type CalcItem, type EnhancementItem, type ItemType, type Grade,
+  type CalcItem, type EnhancementItem, type MaterialItem, type OtherItem, type ItemType, type Grade,
   TYPES, GRADES, CRAFT_ZENY, PREV_GRADE_NEEDED, PRESET_ITEMS,
-  calcBreakdown, calcReformTotal, formatZeny, getUnpricedReformMaterials, isCalcItem, nextId, parsePrice,
+  calcBreakdown, calcItemCost, getUnpricedReformMaterials, isCalcItem, nextId,
 } from './types'
 
 const presetGroups = PRESET_ITEMS.reduce<Record<string, typeof PRESET_ITEMS>>(
@@ -19,12 +23,12 @@ const presetGroups = PRESET_ITEMS.reduce<Record<string, typeof PRESET_ITEMS>>(
 )
 
 export default function ReformSection() {
-  const [sdPriceRaw, setSdPriceRaw] = useLocalStorage('lro-reform-sdPrice', '')
+  const prices = usePrices()
   const [items, setItems] = useLocalStorage<CalcItem[]>('lro-reform-items', [
     { id: 1, category: 'enhancement', type: 'Armor', grade: 'Supreme', qty: 1 },
   ], stored => stored.filter(isCalcItem))
 
-  const sdPrice = parsePrice(sdPriceRaw)
+  const sdPrice = parsePrice(prices.Shadowdecon)
 
   function addEnhancement() {
     setItems(prev => [...prev, { id: nextId(prev), category: 'enhancement', type: 'Weapon', grade: 'Supreme', qty: 1 }])
@@ -32,9 +36,8 @@ export default function ReformSection() {
   function addOther() {
     setItems(prev => [...prev, { id: nextId(prev), category: 'other', name: '', price: 0, qty: 1 }])
   }
-  function addPreset(preset: { name: string }) {
-    const price = preset.name === 'Shadowdecon' ? sdPrice : 0
-    setItems(prev => [...prev, { id: nextId(prev), category: 'other', name: preset.name, price, qty: 1 }])
+  function addMaterial(name: string) {
+    setItems(prev => [...prev, { id: nextId(prev), category: 'material', name, qty: 1 }])
   }
   function removeItem(id: number) {
     setItems(prev => prev.filter(item => item.id !== id))
@@ -43,11 +46,7 @@ export default function ReformSection() {
     setItems(prev => prev.map(item => item.id === id ? { ...item, ...patch } as CalcItem : item))
   }
 
-  const grandTotal = items.reduce((sum, item) => {
-    if (item.category === 'other') return sum + item.price * item.qty
-    const bd = calcBreakdown(item.grade, item.qty)
-    return sum + calcReformTotal(bd, sdPrice)
-  }, 0)
+  const grandTotal = items.reduce((sum, item) => sum + calcItemCost(item, prices), 0)
 
   const aggregate = items
     .filter((i): i is EnhancementItem => i.category === 'enhancement')
@@ -66,7 +65,11 @@ export default function ReformSection() {
       { low: 0, medium: 0, high: 0, supreme: 0, shadowdecon: 0, zenyCraft: 0 },
     )
 
-  const unpriced = getUnpricedReformMaterials(items, sdPrice)
+  const unpriced = getUnpricedReformMaterials(items, prices)
+
+  function getUnitPrice(item: MaterialItem | OtherItem): number {
+    return item.category === 'material' ? parsePrice(prices[item.name]) : item.price
+  }
 
   const chain: Grade[] = ['Supreme', 'High', 'Medium', 'Low']
 
@@ -98,19 +101,8 @@ export default function ReformSection() {
           <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs text-muted-foreground whitespace-nowrap">💠 Shadowdecon ราคา/ชิ้น</span>
-              <div className="relative">
-                <Input
-                  id="sd-price"
-                  aria-label="Shadowdecon ราคา/ชิ้น"
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                  value={sdPriceRaw}
-                  onChange={e => setSdPriceRaw(e.target.value)}
-                  className="w-36 pr-6 h-8 text-sm"
-                />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
-              </div>
+              <PriceInput name="Shadowdecon" className="w-36" />
+              <span className="text-xs text-muted-foreground">ราคาใช้ร่วมกันทุกเครื่องมือ</span>
             </div>
             <Separator />
             <div className="space-y-2">
@@ -123,7 +115,7 @@ export default function ReformSection() {
                       <button
                         key={p.name}
                         type="button"
-                        onClick={() => addPreset(p)}
+                        onClick={() => addMaterial(p.name)}
                         className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border bg-background hover:bg-accent transition-colors"
                       >
                         <span>{p.emoji}</span>
@@ -143,33 +135,44 @@ export default function ReformSection() {
           )}
 
           {items.map(item => {
-            if (item.category === 'other') {
-              const cost = item.price * item.qty
+            const cost = calcItemCost(item, prices)
+            if (item.category !== 'enhancement') {
+              const unitPrice = getUnitPrice(item)
               return (
                 <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30 flex-wrap">
-                  <div className="flex items-center gap-2 flex-1 flex-wrap min-w-0">
-                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0">Other</span>
-                    <Input
-                      placeholder="ชื่อ Item"
-                      aria-label="ชื่อ Item"
-                      value={item.name}
-                      onChange={e => updateItem(item.id, { name: e.target.value })}
-                      className="w-44"
-                    />
+                  <div className="flex items-center gap-2 grow basis-full sm:basis-0 flex-wrap min-w-0">
+                    {item.category === 'material' ? (
+                      <span className="w-full sm:w-56 text-sm font-medium">{item.name}</span>
+                    ) : (
+                      <>
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0">Other</span>
+                        <Input
+                          placeholder="ชื่อ Item"
+                          aria-label="ชื่อ Item"
+                          value={item.name}
+                          onChange={e => updateItem(item.id, { name: e.target.value })}
+                          className="w-44"
+                        />
+                      </>
+                    )}
                     <div className="flex items-center gap-1.5">
                       <Label className="text-xs text-muted-foreground whitespace-nowrap">ราคา/ชิ้น</Label>
-                      <div className="relative">
-                        <Input
-                          type="number"
-                          min="0"
-                          placeholder="0"
-                          value={item.price || ''}
-                          aria-label="ราคา/ชิ้น"
-                          onChange={e => updateItem(item.id, { price: parsePrice(e.target.value) })}
-                          className="w-32 pr-6"
-                        />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
-                      </div>
+                      {item.category === 'material' ? (
+                        <PriceInput name={item.name} className="w-32" />
+                      ) : (
+                        <div className="relative">
+                          <Input
+                            type="number"
+                            min="0"
+                            placeholder="0"
+                            value={item.price || ''}
+                            aria-label="ราคา/ชิ้น"
+                            onChange={e => updateItem(item.id, { price: parsePrice(e.target.value) })}
+                            className="w-32 pr-6"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Label className="text-xs text-muted-foreground whitespace-nowrap">จำนวน</Label>
@@ -182,13 +185,13 @@ export default function ReformSection() {
                       />
                     </div>
                   </div>
-                  <div className="text-right shrink-0 min-w-28">
+                  <div className="ml-auto text-right shrink-0 min-w-28">
                     <p className="text-sm font-semibold">{formatZeny(cost)}</p>
-                    {item.price === 0 && (
+                    {unitPrice === 0 && (
                       <p className="text-xs text-amber-700 dark:text-amber-400">ยังไม่ใส่ราคา</p>
                     )}
-                    {item.qty > 1 && item.price > 0 && (
-                      <p className="text-xs text-muted-foreground">{formatZeny(item.price)}/ชิ้น</p>
+                    {item.qty > 1 && unitPrice > 0 && (
+                      <p className="text-xs text-muted-foreground">{formatZeny(unitPrice)}/ชิ้น</p>
                     )}
                   </div>
                   <Button size="icon" variant="ghost" aria-label="ลบรายการ" className="text-destructive hover:text-destructive shrink-0" onClick={() => removeItem(item.id)}>
@@ -199,10 +202,9 @@ export default function ReformSection() {
             }
 
             const breakdown = calcBreakdown(item.grade, item.qty)
-            const cost = calcReformTotal(breakdown, sdPrice)
             return (
               <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30 flex-wrap">
-                <div className="flex items-center gap-2 flex-1 flex-wrap min-w-0">
+                <div className="flex items-center gap-2 grow basis-full sm:basis-0 flex-wrap min-w-0">
                   <Select value={item.type} onValueChange={v => updateItem(item.id, { type: v as ItemType })}>
                     <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -226,7 +228,7 @@ export default function ReformSection() {
                     />
                   </div>
                 </div>
-                <div className="text-right shrink-0 min-w-28">
+                <div className="ml-auto text-right shrink-0 min-w-28">
                   <p className="text-sm font-semibold">{formatZeny(cost)}</p>
                   {sdPrice === 0 && breakdown.shadowdecon > 0 && (
                     <p className="text-xs text-amber-600 dark:text-amber-400">+ Shadowdecon × {breakdown.shadowdecon}</p>
@@ -252,14 +254,14 @@ export default function ReformSection() {
           </CardHeader>
           <CardContent className="space-y-5">
             {items.map((item, idx) => {
-              if (item.category === 'other') {
-                const cost = item.price * item.qty
+              const cost = calcItemCost(item, prices)
+              if (item.category !== 'enhancement') {
                 return (
                   <div key={item.id}>
                     {idx > 0 && <Separator className="mb-5" />}
                     <p className="text-sm font-semibold mb-2">{item.name || '(ไม่มีชื่อ)'}{item.qty > 1 ? ` × ${item.qty}` : ''}</p>
                     <div className="space-y-1 text-sm">
-                      <div className="flex justify-between text-muted-foreground"><span>ราคา/ชิ้น</span><span>{formatZeny(item.price)}</span></div>
+                      <div className="flex justify-between text-muted-foreground"><span>ราคา/ชิ้น</span><span>{formatZeny(getUnitPrice(item))}</span></div>
                       {item.qty > 1 && <div className="flex justify-between text-muted-foreground"><span>จำนวน</span><span>× {item.qty}</span></div>}
                       <div className="flex justify-between font-semibold text-foreground pt-2 border-t mt-2"><span>รวม</span><span>{formatZeny(cost)}</span></div>
                     </div>
@@ -268,7 +270,6 @@ export default function ReformSection() {
               }
 
               const breakdown = calcBreakdown(item.grade, item.qty)
-              const cost = calcReformTotal(breakdown, sdPrice)
               return (
                 <div key={item.id}>
                   {idx > 0 && <Separator className="mb-5" />}
@@ -322,12 +323,7 @@ export default function ReformSection() {
               </>
             )}
 
-            {unpriced.size > 0 && (
-              <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                ยอดรวมยังไม่รวมวัตถุดิบที่ไม่ได้ใส่ราคา:{' '}
-                {[...unpriced].map(([name, qty]) => `${name} × ${qty.toLocaleString()}`).join(', ')}
-              </p>
-            )}
+            <UnpricedNotice materials={unpriced} />
           </CardContent>
         </Card>
       )}

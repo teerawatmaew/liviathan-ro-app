@@ -13,11 +13,12 @@
 
 ## Shadowdecon
 
-**Definition:** แร่ที่ใช้คราฟต์ Enhancement Stone ขั้น Low — ราคาผู้ใช้กรอกเอง (`lro-reform-sdPrice`)
+**Definition:** แร่ที่ใช้คราฟต์ Enhancement Stone ขั้น Low — ราคาผู้ใช้กรอกเองในราคากลาง (`lro-prices`)
 
 ## Other item
 
-**Definition:** รายการอิสระในหน้า Reform (ชื่อ + ราคา + จำนวน) หรือ preset จาก `PRESET_ITEMS` — ไม่มีสูตร
+**Definition:** รายการอิสระในหน้า Reform ที่ผู้ใช้พิมพ์ชื่อและราคาเอง (`category: 'other'`) — ไม่มีสูตร
+**Excludes:** วัตถุดิบด่วนจาก `PRESET_ITEMS` (`category: 'material'`) ซึ่งใช้ราคากลาง
 
 ## Etel recipe
 

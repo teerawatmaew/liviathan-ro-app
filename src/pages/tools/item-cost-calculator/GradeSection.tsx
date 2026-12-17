@@ -1,32 +1,29 @@
 import { useLocalStorage } from '@/hooks/use-local-storage'
 import { Eraser, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { PriceInput } from '@/features/prices/PriceInput'
+import { UnpricedNotice } from '@/features/prices/UnpricedNotice'
+import { usePrices } from '@/features/prices/usePrices'
+import { formatZeny, parsePrice } from '@/lib/zeny'
 import GradeRateCard from './GradeRateCard'
 import {
-  type GradeCalcItem, type GradeMaterial, type GradeRecipeName, type GradeMaterialPrices,
+  type GradeCalcItem, type GradeRecipeName,
   GRADE_MATERIAL_INPUTS, GRADE_RECIPE_NAMES,
-  calcGradeItemCost, formatZeny, isGradeCalcItem, nextId, parsePrice,
+  calcGradeItemCost, isGradeCalcItem, nextId,
 } from './types'
 
 export default function GradeSection() {
-  const [gradePrices, setGradePrices] = useLocalStorage<GradeMaterialPrices>(
-    'lro-grade-prices',
-    Object.fromEntries(GRADE_MATERIAL_INPUTS.map(m => [m.key, ''])) as GradeMaterialPrices,
-  )
+  const prices = usePrices()
   const [calcEtelFromDust, setCalcEtelFromDust] = useLocalStorage('lro-grade-calcEtelFromDust', false)
   const [gradeItems, setGradeItems] = useLocalStorage<GradeCalcItem[]>('lro-grade-items', [
     { id: 1, recipe: 'Etel Stone', qty: 1 },
   ], stored => stored.filter(isGradeCalcItem))
 
-  function setGradePrice(key: GradeMaterial, val: string) {
-    setGradePrices(prev => ({ ...prev, [key]: val }))
-  }
   function addGradeItem() {
     setGradeItems(prev => [...prev, { id: nextId(prev), recipe: 'Etel Stone', qty: 1 }])
   }
@@ -38,14 +35,14 @@ export default function GradeSection() {
   }
 
   const gradeGrandTotal = gradeItems.reduce((sum, item) => {
-    const { total } = calcGradeItemCost(item.recipe, item.qty, gradePrices, calcEtelFromDust)
+    const { total } = calcGradeItemCost(item.recipe, item.qty, prices, calcEtelFromDust)
     return sum + total
   }, 0)
 
   // วัตถุดิบที่ยังไม่ได้ใส่ราคา (ไม่ถูกรวมในยอด)
   const unpriced = new Map<string, number>()
   for (const item of gradeItems) {
-    for (const line of calcGradeItemCost(item.recipe, item.qty, gradePrices, calcEtelFromDust).materialLines) {
+    for (const line of calcGradeItemCost(item.recipe, item.qty, prices, calcEtelFromDust).materialLines) {
       if (line.unitPrice === 0) unpriced.set(line.label, (unpriced.get(line.label) ?? 0) + line.qty)
     }
   }
@@ -56,6 +53,7 @@ export default function GradeSection() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">ราคาวัตถุดิบ</CardTitle>
+          <CardDescription>ราคาใช้ร่วมกันทุกเครื่องมือ และถูกจำไว้ในเครื่องนี้</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3">
@@ -64,18 +62,7 @@ export default function GradeSection() {
                 <Label className="text-xs font-medium text-muted-foreground">
                   {m.emoji} {m.label}
                 </Label>
-                <div className="relative mt-1">
-                  <Input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={gradePrices[m.key]}
-                    aria-label={`ราคา ${m.label}`}
-                    onChange={e => setGradePrice(m.key, e.target.value)}
-                    className="pr-6"
-                  />
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
-                </div>
+                <PriceInput name={m.key} className="mt-1" />
               </div>
             ))}
           </div>
@@ -104,25 +91,12 @@ export default function GradeSection() {
               </div>
             </div>
             {!calcEtelFromDust ? (
-              <div className="max-w-xs">
-                <div className="relative">
-                  <Input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={gradePrices['Etel Stone']}
-                    aria-label="ราคา Etel Stone"
-                    onChange={e => setGradePrice('Etel Stone', e.target.value)}
-                    className="pr-6"
-                  />
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
-                </div>
-              </div>
+              <PriceInput name="Etel Stone" className="max-w-xs" />
             ) : (
               <p className="text-xs text-muted-foreground">
                 ใช้สูตร: 100,000z + Etel Dust × 5 ={' '}
                 <span className="font-medium text-foreground">
-                  {formatZeny(100_000 + 5 * parsePrice(gradePrices['Etel Dust']))}
+                  {formatZeny(100_000 + 5 * parsePrice(prices['Etel Dust']))}
                 </span>
                 /ชิ้น
               </p>
@@ -155,10 +129,10 @@ export default function GradeSection() {
             </p>
           )}
           {gradeItems.map(item => {
-            const { total } = calcGradeItemCost(item.recipe, item.qty, gradePrices, calcEtelFromDust)
+            const { total } = calcGradeItemCost(item.recipe, item.qty, prices, calcEtelFromDust)
             return (
               <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30 flex-wrap">
-                <div className="flex items-center gap-2 flex-1 flex-wrap min-w-0">
+                <div className="flex items-center gap-2 grow basis-full sm:basis-0 flex-wrap min-w-0">
                   <Select value={item.recipe} onValueChange={v => updateGradeItem(item.id, { recipe: v as GradeRecipeName })}>
                     <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -176,7 +150,7 @@ export default function GradeSection() {
                     />
                   </div>
                 </div>
-                <div className="text-right shrink-0 min-w-28">
+                <div className="ml-auto text-right shrink-0 min-w-28">
                   <p className="text-sm font-semibold">{formatZeny(total)}</p>
                   {item.qty > 1 && (
                     <p className="text-xs text-muted-foreground">{formatZeny(Math.round(total / item.qty))}/ชิ้น</p>
@@ -199,7 +173,7 @@ export default function GradeSection() {
           </CardHeader>
           <CardContent className="space-y-5">
             {gradeItems.map((item, idx) => {
-              const { total, npcZeny, materialLines } = calcGradeItemCost(item.recipe, item.qty, gradePrices, calcEtelFromDust)
+              const { total, npcZeny, materialLines } = calcGradeItemCost(item.recipe, item.qty, prices, calcEtelFromDust)
               return (
                 <div key={item.id}>
                   {idx > 0 && <Separator className="mb-5" />}
@@ -235,12 +209,7 @@ export default function GradeSection() {
               </>
             )}
 
-            {unpriced.size > 0 && (
-              <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                ยอดรวมยังไม่รวมวัตถุดิบที่ไม่ได้ใส่ราคา:{' '}
-                {[...unpriced].map(([label, qty]) => `${label} × ${qty.toLocaleString()}`).join(', ')}
-              </p>
-            )}
+            <UnpricedNotice materials={unpriced} />
           </CardContent>
         </Card>
       )}

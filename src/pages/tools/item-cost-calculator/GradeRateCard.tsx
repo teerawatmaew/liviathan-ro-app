@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { RATE_UP_PERIOD } from '@/data/event-refine-items'
 import { GRADE_STEPS } from '@/data/grade-rates'
-import { formatZeny } from './types'
+import { formatZeny } from '@/lib/zeny'
 
 export default function GradeRateCard() {
   return (

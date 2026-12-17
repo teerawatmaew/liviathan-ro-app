@@ -28,7 +28,9 @@ import {
   rollOne,
 } from './refineSimulatorLogic'
 import type { OreType } from './refineSimulatorLogic'
+import RefineCostCard from './RefineCostCard'
 import RefineHistoryTable from './RefineHistoryTable'
+import { getPlannedMaterials } from './refineCost'
 
 const ORE_OPTIONS: { value: OreType; label: string }[] = [
   { value: 'normal', label: 'ธรรมดา' },
@@ -832,7 +834,7 @@ export default function RefineSimulatorPage() {
               />
               <div className="col-span-2">
                 <StatTile
-                  label="Zeny ที่ใช้"
+                  label="ค่าตี NPC (Zeny)"
                   value={eventItem?.zenyCost ? `${stats.totalZeny.toLocaleString()} Z` : 'ยังไม่มีข้อมูล'}
                   color={stats.totalZeny > 0 ? 'amber' : undefined}
                 />
@@ -859,6 +861,16 @@ export default function RefineSimulatorPage() {
           </CardContent>
         </Card>
       </div>
+
+      <RefineCostCard
+        planned={getPlannedMaterials({
+          equipType, oreType, startLevel, targetLevel,
+          usesBsb: noLevelLoss && (!isEventType || isRateUpEvent),
+        })}
+        usage={totalStats}
+        knowsNpcFee={!!eventItem?.zenyCost}
+        breakCount={totalStats.breakCount}
+      />
 
       {/* ── Rate Table ──────────────────────────────────────────────────────── */}
       <Card>
