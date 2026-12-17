@@ -2,6 +2,40 @@ import type { RefineEquipType } from '@/types'
 import { getBsbCost, getRefineSuccessRate } from '@/data/refine-rates'
 import { getEventRefineItem, getEventOreLabel, getEffectiveEventRate, isEventRefineType } from '@/data/event-refine-items'
 
+/**
+ * แร่ที่ผู้ใช้เลือก
+ * - enriched: อัตราสูงกว่าแร่ธรรมดา แต่ยังแตกได้ มีเฉพาะขั้นต่ำกว่า +10
+ * - hd: อัตราเท่า Enriched และไม่แตก (ลด 1 ขั้น) ยกเว้นอาวุธ Lv.5 / เกราะ Lv.2 ที่แตกทุกแร่ตั้งแต่ +10
+ */
+export type OreType = 'normal' | 'enriched' | 'hd'
+
+/** แปลงค่าที่เคยบันทึกไว้ — ก่อน v0.8.0 มีตัวเลือกรวม 'enrichedHd' ซึ่งทำงานเหมือน 'enriched' */
+export function parseOreType(stored: unknown): OreType {
+  return stored === 'normal' || stored === 'hd' ? stored : 'enriched'
+}
+
+/** อาวุธ Lv.5 / เกราะ Lv.2 (รวม Rate Up item ที่อิงอุปกรณ์กลุ่มนี้) */
+export function isEtherEquip(equipType: string): boolean {
+  const base = getEventRefineItem(equipType)?.baseEquipType ?? equipType
+  return base === 'weapon_lv5' || base === 'armor_lv2'
+}
+
+/**
+ * แร่ที่ใช้ได้จริงที่ขั้นนี้ — Enriched ใช้ได้ถึง +9, HD ใช้ได้ตั้งแต่ +7 (อาวุธ Lv.5 / เกราะ Lv.2 ตั้งแต่ +10)
+ * ถ้าแร่ที่เลือกยังใช้หรือเลิกใช้ที่ขั้นนี้ ให้สลับไปอีกชนิดซึ่งอัตราสำเร็จเท่ากัน
+ */
+export function resolveOreType(equipType: string, fromLevel: number, oreType: OreType): OreType {
+  if (oreType === 'normal') return 'normal'
+  if (fromLevel >= 10) return 'hd'
+  if (fromLevel < (isEtherEquip(equipType) ? 10 : 7)) return 'enriched'
+  return oreType
+}
+
+/** Enriched กับ HD ใช้ตารางอัตราเดียวกัน */
+export function getRateKey(oreType: OreType): 'normal' | 'enrichedHd' {
+  return oreType === 'normal' ? 'normal' : 'enrichedHd'
+}
+
 export interface RollResult {
   newLevel: number
   broke: boolean
@@ -16,7 +50,8 @@ export interface RollResult {
 export interface RollParams {
   /** RefineEquipType หรือ event item id (string) */
   equipType: string
-  oreType: 'normal' | 'enrichedHd'
+  oreType: OreType
+  /** ไม่มีผลกับอาวุธ Lv.5 / เกราะ Lv.2 */
   noBreak: boolean
   noLevelLoss: boolean
   useEventBsb?: boolean
@@ -24,123 +59,88 @@ export interface RollParams {
   pityStack?: number
 }
 
-export function getOreName(
-  equipType: string,
-  fromLevel: number,
-  oreType: 'normal' | 'enrichedHd',
-): string {
-  // Event items มี ore ของตัวเอง
+export function getOreName(equipType: string, fromLevel: number, oreType: OreType): string {
+  // Event items มี ore ของตัวเอง — Rate Up items ใช้แร่มาตรฐานของ baseEquipType
   const eventItem = getEventRefineItem(equipType)
-  if (eventItem) return getEventOreLabel(eventItem, fromLevel)
+  if (eventItem && !eventItem.baseEquipType) return getEventOreLabel(eventItem, fromLevel)
+
+  const base = eventItem?.baseEquipType ?? equipType
+  const isArmor = base === 'armor_lv1' || base === 'armor_lv2' || base === 'shadow_armor'
+  const ore = resolveOreType(equipType, fromLevel, oreType)
+  const prefix = ore === 'normal' ? '' : ore === 'hd' ? 'HD ' : 'Enriched '
+
+  if (isEtherEquip(equipType)) {
+    // แร่ HD ช่วง +10 ถึง +14 ยังเป็น HD Etherdeocon / HD Ethernium แล้วเปลี่ยนที่ +15
+    const isHigh = fromLevel >= (ore === 'hd' ? 15 : 10)
+    if (isArmor) return prefix + (isHigh ? 'Ether Carnium' : 'Ethernium')
+    return prefix + (isHigh ? 'Ether Bradium' : 'Etherdeocon')
+  }
 
   const isHigh = fromLevel >= 10
-  if (oreType === 'normal') {
-    if (equipType === 'weapon_lv5') return 'Etherdeocon'
-    if (equipType === 'armor_lv2') return 'Ethernium'
-    if (equipType === 'armor_lv1' || equipType === 'shadow_armor') return isHigh ? 'Carnium' : 'Elunium'
-    return isHigh ? 'Bradium' : 'Oridecon' // weapon_lv1–4, shadow_weapon
-  } else {
-    if (equipType === 'weapon_lv5') return 'HD Ether Bradium'
-    if (equipType === 'armor_lv2') return 'HD Ether Carnium'
-    if (equipType === 'armor_lv1' || equipType === 'shadow_armor') return isHigh ? 'HD Carnium' : 'Enriched Elunium'
-    return isHigh ? 'HD Bradium' : 'Enriched Oridecon' // weapon_lv1–4, shadow_weapon
-  }
+  if (isArmor) return prefix + (isHigh ? 'Carnium' : 'Elunium')
+  // แร่ธรรมดาของอาวุธ Lv.1 / Lv.2 มีชื่อเฉพาะ — Enriched / HD ใช้ Oridecon เหมือนอาวุธอื่น
+  if (ore === 'normal' && !isHigh && base === 'weapon_lv1') return 'Phracon'
+  if (ore === 'normal' && !isHigh && base === 'weapon_lv2') return 'Emveretarcon'
+  return prefix + (isHigh ? 'Bradium' : 'Oridecon')
+}
+
+export interface FailOutcome {
+  broke: boolean
+  /** จำนวนขั้นที่ลด (ไม่นับกรณีแตก) */
+  drop: number
+  bsbUsed: number
 }
 
 /**
- * Simulate a single refine attempt (pure function — no side effects).
- *
- * Priority order on fail:
- *   1. noLevelLoss (BSB, เฉพาะ +7 ถึง +14) — stays at same level, no break
- *   2. isEtherType && lvl < 10 — drops 3 (normal) or 1 (enrichedHd), no break
- *   3. noBreak — drops 1 level, no break
- *   4. default — breaks, level → 0
+ * ผลเมื่อตีล้มเหลว (ไม่รวม event item แบบ built-in ที่ไม่แตกและไม่ลดขั้น) — ตัวแรกที่เข้าเงื่อนไขชนะ:
+ *   1. BSB (เฉพาะ +7 ถึง +14) — ขั้นคงเดิม
+ *   2. อาวุธ Lv.5 / เกราะ Lv.2 — ต่ำกว่า +10 ลด 3 (ธรรมดา) หรือ 1 (Enriched) · ตั้งแต่ +10 แตกทุกแร่
+ *   3. แร่ HD หรือเปิด noBreak — ลด 1 ขั้น ไม่แตก
+ *   4. อื่น ๆ — แตก
  */
-export function rollOne(lvl: number, params: RollParams): RollResult {
-  const { equipType, oreType, noBreak } = params
-  /** null = ไม่ได้เปิด BSB หรือขั้นนี้ใช้ BSB ไม่ได้ ⇒ ล้มเหลวตามกติกาปกติ */
+export function getFailOutcome(lvl: number, params: RollParams): FailOutcome {
   const bsbCost = params.noLevelLoss ? getBsbCost(lvl, params.useEventBsb) : null
+  if (bsbCost !== null) return { broke: false, drop: 0, bsbUsed: bsbCost }
 
-  // ── Event item ────────────────────────────────────────────────────────────
-  if (isEventRefineType(equipType)) {
-    const eventItem = getEventRefineItem(equipType)!
-    const pityStack = params.pityStack ?? 0
-    const effectiveRate = getEffectiveEventRate(eventItem, lvl, pityStack, oreType)
-    // Ore name: Rate Up items ใช้ชื่อ ore มาตรฐานจาก baseEquipType
-    const oreName = eventItem.baseEquipType
-      ? getOreName(eventItem.baseEquipType, lvl, oreType)
-      : getEventOreLabel(eventItem, lvl)
-    const success = Math.random() * 100 < effectiveRate
-
-    if (success) {
-      return { newLevel: lvl + 1, broke: false, success: true, bsbUsed: 0, oreName, successRate: effectiveRate, newPityStack: 0 }
-    }
-
-    // Built-in no-break + no-level-loss (เช่น Ayothaya Helm, MP Shadow items)
-    if (eventItem.noBreak && eventItem.noLevelLoss) {
-      let newPityStack: number | undefined
-      const perFail = eventItem.pityPerFail ?? 0
-      if (perFail > 0 && eventItem.pityCaps) {
-        const cap = eventItem.pityCaps[lvl] ?? null
-        const baseRate = eventItem.rates[lvl] ?? 100
-        newPityStack = cap !== null ? Math.min(pityStack + perFail, cap - baseRate) : pityStack + perFail
-      }
-      return { newLevel: lvl, broke: false, success: false, bsbUsed: 0, oreName, successRate: effectiveRate, newPityStack }
-    }
-
-    // Rate Up items: กลไกมาตรฐาน (BSB / ether drop / break)
-    const isEtherBase = eventItem.baseEquipType === 'weapon_lv5' || eventItem.baseEquipType === 'armor_lv2'
-    if (bsbCost !== null) {
-      return { newLevel: lvl, broke: false, success: false, bsbUsed: bsbCost, oreName, successRate: effectiveRate }
-    }
-    if (isEtherBase && lvl < 10) {
-      const drop = oreType === 'normal' ? 3 : 1
-      return { newLevel: Math.max(0, lvl - drop), broke: false, success: false, bsbUsed: 0, oreName, successRate: effectiveRate }
-    }
-    if (noBreak) {
-      return { newLevel: Math.max(0, lvl - 1), broke: false, success: false, bsbUsed: 0, oreName, successRate: effectiveRate }
-    }
-    return { newLevel: 0, broke: true, success: false, bsbUsed: 0, oreName, successRate: effectiveRate }
+  const ore = resolveOreType(params.equipType, lvl, params.oreType)
+  if (isEtherEquip(params.equipType)) {
+    if (lvl >= 10) return { broke: true, drop: 0, bsbUsed: 0 }
+    return { broke: false, drop: ore === 'normal' ? 3 : 1, bsbUsed: 0 }
   }
+  if (ore === 'hd' || params.noBreak) return { broke: false, drop: 1, bsbUsed: 0 }
+  return { broke: true, drop: 0, bsbUsed: 0 }
+}
 
-  // ── Standard equipment ────────────────────────────────────────────────────
-  const isEtherType = equipType === 'weapon_lv5' || equipType === 'armor_lv2'
-  const rate = getRefineSuccessRate(equipType as RefineEquipType, lvl, oreType) ?? 100
-  const success = Math.random() * 100 < rate
+/** จำลองการตีบวก 1 ครั้ง (ไม่มี side effect นอกจากสุ่ม) */
+export function rollOne(lvl: number, params: RollParams): RollResult {
+  const { equipType, oreType } = params
+  const eventItem = isEventRefineType(equipType) ? getEventRefineItem(equipType)! : undefined
+  const pityStack = params.pityStack ?? 0
+  const rateKey = getRateKey(oreType)
+  const successRate = eventItem
+    ? getEffectiveEventRate(eventItem, lvl, pityStack, rateKey)
+    : (getRefineSuccessRate(equipType as RefineEquipType, lvl, rateKey) ?? 100)
   const oreName = getOreName(equipType, lvl, oreType)
 
-  if (success) {
-    return { newLevel: lvl + 1, broke: false, success: true, bsbUsed: 0, oreName, successRate: rate }
-  }
-
-  // BSB: ไม่ลดขั้นไม่ว่าจะเป็นประเภทไหน
-  if (bsbCost !== null) {
-    return { newLevel: lvl, broke: false, success: false, bsbUsed: bsbCost, oreName, successRate: rate }
-  }
-
-  // weapon_lv5 / armor_lv2 ที่ lvl < 10: ลดขั้นตามประเภทแร่ (ไม่ติด)
-  if (isEtherType && lvl < 10) {
-    const drop = oreType === 'normal' ? 3 : 1
+  if (Math.random() * 100 < successRate) {
     return {
-      newLevel: Math.max(0, lvl - drop),
-      broke: false,
-      success: false,
-      bsbUsed: 0,
-      oreName,
-      successRate: rate,
+      newLevel: lvl + 1, broke: false, success: true, bsbUsed: 0, oreName, successRate,
+      ...(eventItem && { newPityStack: 0 }),
     }
   }
 
-  if (noBreak) {
-    return {
-      newLevel: Math.max(0, lvl - 1),
-      broke: false,
-      success: false,
-      bsbUsed: 0,
-      oreName,
-      successRate: rate,
+  // Built-in no-break + no-level-loss (เช่น Ayothaya Helm, MP Shadow items)
+  if (eventItem?.noBreak && eventItem.noLevelLoss) {
+    let newPityStack: number | undefined
+    const perFail = eventItem.pityPerFail ?? 0
+    if (perFail > 0 && eventItem.pityCaps) {
+      const cap = eventItem.pityCaps[lvl] ?? null
+      const baseRate = eventItem.rates[lvl] ?? 100
+      newPityStack = cap !== null ? Math.min(pityStack + perFail, cap - baseRate) : pityStack + perFail
     }
+    return { newLevel: lvl, broke: false, success: false, bsbUsed: 0, oreName, successRate, newPityStack }
   }
 
-  return { newLevel: 0, broke: true, success: false, bsbUsed: 0, oreName, successRate: rate }
+  const { broke, drop, bsbUsed } = getFailOutcome(lvl, params)
+  return { newLevel: broke ? 0 : Math.max(0, lvl - drop), broke, success: false, bsbUsed, oreName, successRate }
 }

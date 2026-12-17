@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { getOreName, rollOne } from './refineSimulatorLogic'
+import { getOreName, parseOreType, resolveOreType, rollOne } from './refineSimulatorLogic'
 import type { RollParams } from './refineSimulatorLogic'
 
 afterEach(() => {
@@ -10,13 +10,13 @@ afterEach(() => {
 
 describe('getOreName', () => {
   describe('normal ore', () => {
-    it('weapon_lv5 always returns Etherdeocon regardless of level', () => {
-      expect(getOreName('weapon_lv5', 5, 'normal')).toBe('Etherdeocon')
-      expect(getOreName('weapon_lv5', 12, 'normal')).toBe('Etherdeocon')
+    it('weapon_lv5 เปลี่ยนเป็น Ether Bradium ที่ +10', () => {
+      expect(getOreName('weapon_lv5', 9, 'normal')).toBe('Etherdeocon')
+      expect(getOreName('weapon_lv5', 10, 'normal')).toBe('Ether Bradium')
     })
-    it('armor_lv2 always returns Ethernium', () => {
-      expect(getOreName('armor_lv2', 5, 'normal')).toBe('Ethernium')
-      expect(getOreName('armor_lv2', 12, 'normal')).toBe('Ethernium')
+    it('armor_lv2 เปลี่ยนเป็น Ether Carnium ที่ +10', () => {
+      expect(getOreName('armor_lv2', 9, 'normal')).toBe('Ethernium')
+      expect(getOreName('armor_lv2', 10, 'normal')).toBe('Ether Carnium')
     })
     it('shadow_weapon below +10 returns Oridecon', () => {
       expect(getOreName('shadow_weapon', 5, 'normal')).toBe('Oridecon')
@@ -27,40 +27,57 @@ describe('getOreName', () => {
     it('armor_lv1 at +10 switches to Carnium', () => {
       expect(getOreName('armor_lv1', 10, 'normal')).toBe('Carnium')
     })
-    it('weapon_lv1-4 below +10 returns Oridecon', () => {
+    it('weapon_lv3-4 below +10 returns Oridecon', () => {
       expect(getOreName('weapon_lv4', 9, 'normal')).toBe('Oridecon')
-      expect(getOreName('weapon_lv1', 0, 'normal')).toBe('Oridecon')
+      expect(getOreName('weapon_lv3', 0, 'normal')).toBe('Oridecon')
     })
+    it.each([['weapon_lv1', 'Phracon'], ['weapon_lv2', 'Emveretarcon'], ['event_rateup_weapon_lv1', 'Phracon'], ['event_rateup_weapon_lv2', 'Emveretarcon']])(
+      '%s ต่ำกว่า +10 ใช้ %s แล้วเปลี่ยนเป็น Bradium (Enriched ยังเป็น Oridecon)',
+      (equip, ore) => {
+        expect(getOreName(equip, 0, 'normal')).toBe(ore)
+        expect(getOreName(equip, 9, 'normal')).toBe(ore)
+        expect(getOreName(equip, 10, 'normal')).toBe('Bradium')
+        expect(getOreName(equip, 8, 'enriched')).toBe('Enriched Oridecon')
+      },
+    )
     it('weapon_lv1-4 at +10 switches to Bradium', () => {
       expect(getOreName('weapon_lv4', 10, 'normal')).toBe('Bradium')
     })
   })
 
-  describe('enrichedHd ore', () => {
-    it('weapon_lv5 returns HD Ether Bradium', () => {
-      expect(getOreName('weapon_lv5', 5, 'enrichedHd')).toBe('HD Ether Bradium')
+  describe('Enriched / HD', () => {
+    it.each([
+      ['weapon_lv4', 6, 'Enriched Oridecon', 'Enriched Oridecon'],
+      ['weapon_lv4', 7, 'Enriched Oridecon', 'HD Oridecon'],
+      ['weapon_lv4', 9, 'Enriched Oridecon', 'HD Oridecon'],
+      ['weapon_lv4', 10, 'HD Bradium', 'HD Bradium'],
+      ['armor_lv1', 9, 'Enriched Elunium', 'HD Elunium'],
+      ['armor_lv1', 10, 'HD Carnium', 'HD Carnium'],
+      ['shadow_weapon', 8, 'Enriched Oridecon', 'HD Oridecon'],
+      ['shadow_armor', 5, 'Enriched Elunium', 'Enriched Elunium'],
+      ['weapon_lv5', 9, 'Enriched Etherdeocon', 'Enriched Etherdeocon'],
+      ['weapon_lv5', 10, 'HD Etherdeocon', 'HD Etherdeocon'],
+      ['weapon_lv5', 15, 'HD Ether Bradium', 'HD Ether Bradium'],
+      ['armor_lv2', 9, 'Enriched Ethernium', 'Enriched Ethernium'],
+      ['armor_lv2', 14, 'HD Ethernium', 'HD Ethernium'],
+      ['armor_lv2', 15, 'HD Ether Carnium', 'HD Ether Carnium'],
+      ['event_rateup_weapon_lv4', 8, 'Enriched Oridecon', 'HD Oridecon'],
+    ])('%s +%i: Enriched → %s, HD → %s', (equip, lvl, enriched, hd) => {
+      expect(getOreName(equip, lvl, 'enriched')).toBe(enriched)
+      expect(getOreName(equip, lvl, 'hd')).toBe(hd)
     })
-    it('armor_lv2 returns HD Ether Carnium', () => {
-      expect(getOreName('armor_lv2', 5, 'enrichedHd')).toBe('HD Ether Carnium')
-    })
-    it('shadow_weapon below +10 returns Enriched Oridecon', () => {
-      expect(getOreName('shadow_weapon', 5, 'enrichedHd')).toBe('Enriched Oridecon')
-    })
-    it('shadow_armor below +10 returns Enriched Elunium', () => {
-      expect(getOreName('shadow_armor', 5, 'enrichedHd')).toBe('Enriched Elunium')
-    })
-    it('armor_lv1 below +10 returns Enriched Elunium', () => {
-      expect(getOreName('armor_lv1', 9, 'enrichedHd')).toBe('Enriched Elunium')
-    })
-    it('armor_lv1 at +10 returns HD Carnium', () => {
-      expect(getOreName('armor_lv1', 10, 'enrichedHd')).toBe('HD Carnium')
-    })
-    it('weapon_lv1-4 below +10 returns Enriched Oridecon', () => {
-      expect(getOreName('weapon_lv4', 9, 'enrichedHd')).toBe('Enriched Oridecon')
-    })
-    it('weapon_lv1-4 at +10 returns HD Bradium', () => {
-      expect(getOreName('weapon_lv4', 10, 'enrichedHd')).toBe('HD Bradium')
-    })
+  })
+})
+
+describe('parseOreType / resolveOreType', () => {
+  it("ค่าเก่า 'enrichedHd' และค่าที่ไม่รู้จักกลายเป็น enriched", () => {
+    expect(parseOreType('enrichedHd')).toBe('enriched')
+    expect(parseOreType(null)).toBe('enriched')
+    expect(parseOreType('normal')).toBe('normal')
+    expect(parseOreType('hd')).toBe('hd')
+  })
+  it('แร่ธรรมดาไม่ถูกสลับ', () => {
+    expect(resolveOreType('weapon_lv4', 12, 'normal')).toBe('normal')
   })
 })
 
@@ -69,7 +86,7 @@ describe('getOreName', () => {
 describe('rollOne', () => {
   const base: RollParams = {
     equipType: 'weapon_lv4',
-    oreType: 'enrichedHd',
+    oreType: 'enriched',
     noBreak: false,
     noLevelLoss: false,
   }
@@ -128,7 +145,7 @@ describe('rollOne', () => {
     })
     it.each([6, 15])('+%i ใช้ BSB ไม่ได้ — ล้มเหลวตามกติกาปกติ', (lvl) => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
-      expect(rollOne(lvl, { ...base, noLevelLoss: true })).toMatchObject({ broke: true, newLevel: 0, bsbUsed: 0 })
+      expect(rollOne(lvl, { ...base, oreType: 'normal', noLevelLoss: true })).toMatchObject({ broke: true, newLevel: 0, bsbUsed: 0 })
       expect(rollOne(lvl, { ...base, noLevelLoss: true, noBreak: true })).toMatchObject({ broke: false, newLevel: lvl - 1, bsbUsed: 0 })
     })
     it('Rate Up item ใช้ช่วง BSB เดียวกัน', () => {
@@ -168,9 +185,9 @@ describe('rollOne', () => {
       expect(r.success).toBe(true)
       expect(r.newLevel).toBe(1)
     })
-    it('enrichedHd ore fail: drops 1 level, no break', () => {
+    it('Enriched ore fail: drops 1 level, no break', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
-      const r = rollOne(8, { ...base, equipType: 'weapon_lv5', oreType: 'enrichedHd' })
+      const r = rollOne(8, { ...base, equipType: 'weapon_lv5', oreType: 'enriched' })
       expect(r.broke).toBe(false)
       expect(r.newLevel).toBe(7) // 8 - 1
     })
@@ -186,11 +203,52 @@ describe('rollOne', () => {
       expect(r.broke).toBe(false)
       expect(r.newLevel).toBe(3) // 6 - 3
     })
-    it('armor_lv2 enrichedHd ore fail at lvl < 10: drops 1', () => {
+    it('armor_lv2 Enriched ore fail at lvl < 10: drops 1', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
-      const r = rollOne(6, { ...base, equipType: 'armor_lv2', oreType: 'enrichedHd' })
+      const r = rollOne(6, { ...base, equipType: 'armor_lv2', oreType: 'enriched' })
       expect(r.broke).toBe(false)
       expect(r.newLevel).toBe(5) // 6 - 1
+    })
+  })
+
+  describe('แร่ HD กับอาวุธ Lv.1–4 / เกราะ Lv.1 / Shadow', () => {
+    it.each(['weapon_lv1', 'weapon_lv4', 'armor_lv1', 'shadow_weapon', 'event_rateup_weapon_lv4'])(
+      '%s ที่ +8: HD ลด 1 ขั้น แต่ Enriched และแร่ธรรมดาแตก',
+      (equipType) => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+        expect(rollOne(8, { ...base, equipType, oreType: 'hd' })).toMatchObject({ broke: false, newLevel: 7 })
+        expect(rollOne(8, { ...base, equipType, oreType: 'enriched' }).broke).toBe(true)
+        expect(rollOne(8, { ...base, equipType, oreType: 'normal' }).broke).toBe(true)
+      },
+    )
+    it('ต่ำกว่า +7 ใช้ HD ไม่ได้ จึงใช้ Enriched และแตกได้', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      expect(rollOne(6, { ...base, oreType: 'hd' })).toMatchObject({ broke: true, oreName: 'Enriched Oridecon' })
+    })
+    it('+10 ขึ้นไป: HD Bradium ลด 1 ขั้น, Bradium แตก', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      expect(rollOne(12, { ...base, oreType: 'hd' })).toMatchObject({ broke: false, newLevel: 11, oreName: 'HD Bradium' })
+      expect(rollOne(12, { ...base, oreType: 'normal' })).toMatchObject({ broke: true, oreName: 'Bradium' })
+    })
+    it('อัตราสำเร็จของ HD เท่ากับ Enriched', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      expect(rollOne(8, { ...base, oreType: 'hd' }).successRate).toBe(rollOne(8, base).successRate)
+    })
+  })
+
+  describe('อาวุธ Lv.5 / เกราะ Lv.2 ตั้งแต่ +10', () => {
+    const equips = ['weapon_lv5', 'armor_lv2', 'event_rateup_weapon_lv5', 'event_rateup_armor_lv2']
+    it.each(equips)('%s แตกทุกแร่ แม้ค่า noBreak เดิมยังเปิดอยู่', (equipType) => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      for (const oreType of ['normal', 'enriched', 'hd'] as const) {
+        expect(rollOne(10, { ...base, equipType, oreType, noBreak: true })).toMatchObject({ broke: true, newLevel: 0 })
+      }
+    })
+    it.each(equips)('%s ใช้ BSB แล้วไม่แตก (ถึง +14)', (equipType) => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      const params: RollParams = { ...base, equipType, oreType: 'hd', noLevelLoss: true }
+      expect(rollOne(14, params)).toMatchObject({ broke: false, newLevel: 14, bsbUsed: 36 })
+      expect(rollOne(15, params).broke).toBe(true)
     })
   })
 
@@ -205,7 +263,7 @@ describe('rollOne', () => {
 
   it('result includes correct oreName and successRate', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
-    const r = rollOne(9, base) // weapon_lv4, enrichedHd, level 9
+    const r = rollOne(9, base) // weapon_lv4, enriched, level 9
     expect(r.oreName).toBe('Enriched Oridecon')
     expect(r.successRate).toBe(20) // REFINE_RATES.weapon_lv4.enrichedHd[9] = 20
   })
@@ -213,7 +271,7 @@ describe('rollOne', () => {
   describe('event items (no pity)', () => {
     const ayothayaParams: RollParams = {
       equipType: 'event_ayothaya_helm',
-      oreType: 'enrichedHd',
+      oreType: 'enriched',
       noBreak: true,
       noLevelLoss: true,
     }
@@ -251,7 +309,7 @@ describe('rollOne', () => {
   describe('event items with pity ([MP] Snow Flower Shadow)', () => {
     const snowParams: RollParams = {
       equipType: 'event_mp_snow_flower_shadow',
-      oreType: 'enrichedHd',
+      oreType: 'enriched',
       noBreak: true,
       noLevelLoss: true,
     }

@@ -22,6 +22,16 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.8.0',
+    date: '2026-12-17',
+    changes: [
+      { type: 'feat', description: 'Refine Simulator: แยกแร่ Enriched กับ HD ให้เลือกได้ — แร่ HD ใช้ได้ตั้งแต่ +7 กับอาวุธ Lv.1–4, เกราะ Lv.1 และ Shadow ล้มเหลวแล้วลด 1 ขั้น ไม่แตก' },
+      { type: 'fix', description: 'Refine Simulator: อาวุธ Lv.5 / เกราะ Lv.2 ตั้งแต่ +10 ล้มเหลวแล้วแตกทุกแร่ ป้องกันได้ด้วย BSB เท่านั้น (เดิมเปิด "ไม่เสียหาย" ให้เอง)' },
+      { type: 'fix', description: 'Refine Simulator: แก้ชื่อแร่ของอาวุธ Lv.5 / เกราะ Lv.2 ให้ตรงตามช่วงขั้น' },
+      { type: 'fix', description: 'Refine Simulator: แร่ธรรมดาของอาวุธ Lv.1 เป็น Phracon และอาวุธ Lv.2 เป็น Emveretarcon (เดิมแสดง Oridecon)' },
+    ],
+  },
+  {
     version: '0.7.4',
     date: '2026-12-17',
     changes: [

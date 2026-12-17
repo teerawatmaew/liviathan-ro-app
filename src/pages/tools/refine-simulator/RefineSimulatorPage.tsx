@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useLocalStorage } from '@/hooks/use-local-storage'
@@ -18,8 +18,23 @@ import { cn } from '@/lib/utils'
 import type { RefineEquipType } from '@/types'
 import { REFINE_RATES, BSB_COSTS, BSB_EVENT_COSTS, getBsbCost, getRefineSuccessRate } from '@/data/refine-rates'
 import { EVENT_REFINE_ITEMS, RATE_UP_PERIOD, getEventRefineItem, isEventRefineType, getEffectiveEventRate } from '@/data/event-refine-items'
-import { getOreName, rollOne } from './refineSimulatorLogic'
+import {
+  getFailOutcome,
+  getOreName,
+  getRateKey,
+  isEtherEquip,
+  parseOreType,
+  resolveOreType,
+  rollOne,
+} from './refineSimulatorLogic'
+import type { OreType } from './refineSimulatorLogic'
 import RefineHistoryTable from './RefineHistoryTable'
+
+const ORE_OPTIONS: { value: OreType; label: string }[] = [
+  { value: 'normal', label: 'ธรรมดา' },
+  { value: 'enriched', label: 'Enriched' },
+  { value: 'hd', label: 'HD' },
+]
 
 export interface SimAttempt {
   id: number
@@ -82,7 +97,8 @@ export default function RefineSimulatorPage() {
   // event item ที่เคยเลือกอาจถูกถอดออกจากข้อมูลแล้ว — กลับไปใช้ค่าเริ่มต้นแทนการ crash
   const equipType =
     isEventRefineType(storedEquipType) || storedEquipType in REFINE_RATES ? storedEquipType : 'weapon_lv4'
-  const [oreType, setOreType] = useLocalStorage<'normal' | 'enrichedHd'>('lro-refine-oreType', 'enrichedHd')
+  const [storedOreType, setOreType] = useLocalStorage<string>('lro-refine-oreType', 'enriched')
+  const oreType = parseOreType(storedOreType)
   const [startLevel, setStartLevel] = useLocalStorage('lro-refine-startLevel', 0)
   const [targetLevel, setTargetLevel] = useLocalStorage('lro-refine-targetLevel', 10)
   const [noBreak, setNoBreak] = useLocalStorage('lro-refine-noBreak', false)
@@ -105,10 +121,7 @@ export default function RefineSimulatorPage() {
   const rateData = !isEventType ? REFINE_RATES[equipType as RefineEquipType] : null
   const maxLevel = isEventType ? (eventItem?.maxLevel ?? 20) : rateData!.maxLevel
   const safetyLevel = isEventType ? (eventItem?.safetyLevel ?? 0) : rateData!.safetyLevel
-  const isEtherType = equipType === 'weapon_lv5' || equipType === 'armor_lv2'
-    || eventItem?.baseEquipType === 'weapon_lv5' || eventItem?.baseEquipType === 'armor_lv2'
-  /** BSB ป้องกันได้จริงที่ขั้นปัจจุบันหรือไม่ */
-  const bsbActive = noLevelLoss && getBsbCost(currentLevel, useEventBsb) !== null
+  const isEtherType = isEtherEquip(equipType)
   const reachedTarget = currentLevel >= targetLevel
   const reachedMax = currentLevel >= maxLevel
   const canAttempt = !isBroken && !reachedTarget && !reachedMax
@@ -116,10 +129,10 @@ export default function RefineSimulatorPage() {
   const nextRate =
     canAttempt
       ? isEventType && eventItem
-        ? getEffectiveEventRate(eventItem, currentLevel, pityByLevel[currentLevel] ?? 0, isRateUpEvent ? oreType : 'normal')
+        ? getEffectiveEventRate(eventItem, currentLevel, pityByLevel[currentLevel] ?? 0, isRateUpEvent ? getRateKey(oreType) : 'normal')
         : isEventType
           ? null
-          : (getRefineSuccessRate(equipType as RefineEquipType, currentLevel, oreType) ?? null)
+          : (getRefineSuccessRate(equipType as RefineEquipType, currentLevel, getRateKey(oreType)) ?? null)
       : null
 
   const [totalStats, setTotalStats] = useState(EMPTY_STATS)
@@ -132,7 +145,7 @@ export default function RefineSimulatorPage() {
         : '0.0',
   }
 
-  const rateTableData = useMemo(() => {
+  function buildRateTable() {
     if (isEventType && eventItem) {
       if (isRateUpEvent) {
         // Rate Up event: แสดงเหมือน standard item (มี enrichedRate + BSB)
@@ -169,7 +182,8 @@ export default function RefineSimulatorPage() {
       zenyCost: null as number | null,
       pityCap: null as number | null,
     }))
-  }, [maxLevel, safetyLevel, rateData, isEventType, eventItem, isRateUpEvent])
+  }
+  const rateTableData = buildRateTable()
 
   const rollParams = {
     equipType,
@@ -179,6 +193,9 @@ export default function RefineSimulatorPage() {
     useEventBsb,
     pityStack: pityByLevel[currentLevel] ?? 0,
   }
+  /** แร่ที่ใช้จริงและผลเมื่อล้มเหลวที่ขั้นปัจจุบัน (ใช้กติกาเดียวกับ rollOne) */
+  const currentOre = resolveOreType(equipType, currentLevel, oreType)
+  const failOutcome = getFailOutcome(currentLevel, rollParams)
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   function handleSingleAttempt() {
@@ -305,16 +322,13 @@ export default function RefineSimulatorPage() {
     const newEventItem = getEventRefineItem(val)
     const newIsEvent = !!newEventItem
     const newIsRateUpEvent = !!newEventItem?.baseEquipType
-    const newIsEther = val === 'weapon_lv5' || val === 'armor_lv2'
-      || newEventItem?.baseEquipType === 'weapon_lv5'
-      || newEventItem?.baseEquipType === 'armor_lv2'
     const newMax = newIsEvent
       ? (newEventItem?.maxLevel ?? 20)
       : REFINE_RATES[val as RefineEquipType].maxLevel
     setEquipType(val)
-    // Rate Up items และ standard items: ตั้ง noBreak ตาม ether type
+    // ตัวเลือก "ไม่เสียหาย" ต้องให้ผู้ใช้เปิดเองทุกครั้งที่เปลี่ยนอุปกรณ์
     // Built-in no-break events (Ayothaya ฯลฯ): ไม่ต้องเปลี่ยน
-    if (!newIsEvent || newIsRateUpEvent) setNoBreak(newIsEther)
+    if (!newIsEvent || newIsRateUpEvent) setNoBreak(false)
     // ส่วนลด BSB มากับช่วง Rate Up — สลับให้ตรงกันเมื่อเข้า/ออกจากรายการ Rate Up
     if (newIsRateUpEvent !== isRateUpEvent) setUseEventBsb(newIsRateUpEvent)
     setPityByLevel({})
@@ -553,24 +567,32 @@ export default function RefineSimulatorPage() {
                     </span>
                   </div>
                 ) : (
-                  <div className="flex gap-2">
-                    <Button
-                      variant={oreType === 'normal' ? 'default' : 'outline'}
-                      size="sm"
-                      className="flex-1 text-xs h-8"
-                      onClick={() => setOreType('normal')}
-                    >
-                      ธรรมดา
-                    </Button>
-                    <Button
-                      variant={oreType === 'enrichedHd' ? 'default' : 'outline'}
-                      size="sm"
-                      className="flex-1 text-xs h-8"
-                      onClick={() => setOreType('enrichedHd')}
-                    >
-                      Enriched / HD
-                    </Button>
-                  </div>
+                  <>
+                    <div className="flex gap-2">
+                      {ORE_OPTIONS.map(({ value, label }) => (
+                        <Button
+                          key={value}
+                          variant={oreType === value ? 'default' : 'outline'}
+                          aria-pressed={oreType === value}
+                          size="sm"
+                          className="flex-1 text-xs h-8"
+                          onClick={() => setOreType(value)}
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                    <div className="text-xs leading-relaxed text-muted-foreground">
+                      {reachedMax ? 'ถึงขั้นสูงสุดแล้ว' : `ขั้นนี้ใช้ ${getOreName(equipType, currentLevel, oreType)}`}
+                      {!reachedMax && currentOre !== oreType && (
+                        <span className="text-amber-700 dark:text-amber-400">
+                          {' '}— {oreType === 'hd'
+                            ? `แร่ HD ใช้ได้ตั้งแต่ +${isEtherType ? 10 : 7}`
+                            : 'แร่ Enriched ใช้ได้ถึง +9'}
+                        </span>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
               <div className="space-y-1.5">
@@ -583,19 +605,21 @@ export default function RefineSimulatorPage() {
                 ) : (
                   <>
                     <div className="flex gap-2 flex-wrap">
-                      <button
-                        aria-pressed={noBreak}
-                        onClick={() => setNoBreak(!noBreak)}
-                        className={cn(
-                          'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors cursor-pointer select-none',
-                          noBreak
-                            ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400'
-                            : 'border-border text-muted-foreground hover:border-muted-foreground',
-                        )}
-                      >
-                        <Shield className="size-3.5" />
-                        ไม่เสียหาย (No Break)
-                      </button>
+                      {!isEtherType && (
+                        <button
+                          aria-pressed={noBreak}
+                          onClick={() => setNoBreak(!noBreak)}
+                          className={cn(
+                            'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors cursor-pointer select-none',
+                            noBreak
+                              ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400'
+                              : 'border-border text-muted-foreground hover:border-muted-foreground',
+                          )}
+                        >
+                          <Shield className="size-3.5" />
+                          ไม่เสียหาย (No Break)
+                        </button>
+                      )}
                       <button
                         aria-pressed={noLevelLoss}
                         onClick={() => setNoLevelLoss(!noLevelLoss)}
@@ -627,23 +651,22 @@ export default function RefineSimulatorPage() {
                       </button>
                     </div>
                     <div className="min-h-[1rem] text-xs leading-relaxed">
-                      {isEtherType && currentLevel < 10 && !bsbActive && (
-                        <span className="text-sky-700 dark:text-sky-400/80">
-                          {(eventItem?.baseEquipType ?? equipType) === 'weapon_lv5' ? 'อาวุธ Lv.5' : 'เกราะ Lv.2'} (&lt;+10): ไม่เสียหายโดยอัตโนมัติ
-                          {' '}— ธรรมดา −3 ขั้น · Enriched/HD −1 ขั้น
+                      {reachedMax ? null : failOutcome.broke ? (
+                        <span className="text-red-700 dark:text-red-400">
+                          ล้มเหลว = ไอเทมเสียหาย (หาย)
+                          {isEtherType && (getBsbCost(currentLevel) !== null
+                            ? ' — ตั้งแต่ +10 แตกทุกแร่ ป้องกันได้ด้วย BSB เท่านั้น'
+                            : ' — ขั้นนี้ป้องกันไม่ได้ (BSB ใช้ได้ถึง +14)')}
                         </span>
-                      )}
-                      {isEtherType && currentLevel >= 10 && !noBreak && !bsbActive && (
-                        <span className="text-red-700 dark:text-red-400/70">+10 ขึ้นไป = ไอเทมอาจเสียหาย (หาย) — เลือกป้องกันหากต้องการ</span>
-                      )}
-                      {!isEtherType && !noBreak && !bsbActive && (
-                        <span className="text-red-700 dark:text-red-400/70">ไม่มีการป้องกัน: ล้มเหลว = ไอเทมเสียหาย (หาย)</span>
-                      )}
-                      {!isEtherType && noBreak && !bsbActive && (
-                        <span className="text-blue-700 dark:text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
-                      )}
-                      {isEtherType && noBreak && currentLevel >= 10 && !bsbActive && (
-                        <span className="text-blue-700 dark:text-blue-400/70">ล้มเหลว = ลดลง 1 ขั้น (ไม่เสียหาย)</span>
+                      ) : failOutcome.drop > 0 ? (
+                        <span className="text-blue-700 dark:text-blue-400">
+                          ล้มเหลว = ลดลง {failOutcome.drop} ขั้น (ไม่เสียหาย)
+                          {isEtherType && (noLevelLoss ? ' — ตั้งแต่ +15 จะแตก' : ' — ตั้งแต่ +10 จะแตก')}
+                        </span>
+                      ) : (
+                        <span className="text-green-700 dark:text-green-400">
+                          ล้มเหลว = ขั้นเท่าเดิม (ใช้ BSB {failOutcome.bsbUsed} ชิ้น)
+                        </span>
                       )}
                       {noLevelLoss && (
                         <span className={'block ' + (useEventBsb ? 'text-pink-700 dark:text-pink-400/70' : 'text-amber-700 dark:text-amber-400/70')}>
@@ -723,7 +746,9 @@ export default function RefineSimulatorPage() {
                   : lastResult === 'break'
                     ? '✕ ไอเทมเสียหาย!'
                     : lastResult === 'ether_pause'
-                      ? '⏸ ถึง +10 แล้ว — กลไกเปลี่ยน เปิด BSB หากต้องการก่อนตีต่อ'
+                      ? (noLevelLoss
+                        ? '⏸ ถึง +10 แล้ว — BSB เปิดอยู่ ป้องกันได้ถึง +14 กดตีต่อได้เลย'
+                        : '⏸ ถึง +10 แล้ว — จากนี้ล้มเหลวจะแตก เปิด BSB หากต้องการก่อนตีต่อ')
                       : lastResult === 'limit'
                         ? `⏸ ครบ ${(lastRunLimit ?? 0).toLocaleString()} ครั้ง — กดต่อเพื่อดำเนินการต่อ`
                         : '✕ Refine ล้มเหลว'}
@@ -959,7 +984,7 @@ export default function RefineSimulatorPage() {
                     <td className="px-1.5 sm:px-3 py-1.5 text-center text-xs text-muted-foreground">
                       {(isEventType && !isRateUpEvent)
                         ? <span className="tabular-nums text-yellow-700 dark:text-yellow-300 font-medium">{row.oreCount}</span>
-                        : getOreName(isRateUpEvent ? eventItem!.baseEquipType! : equipType, row.fromLevel, oreType)
+                        : getOreName(equipType, row.fromLevel, oreType)
                       }
                     </td>
                   </tr>
