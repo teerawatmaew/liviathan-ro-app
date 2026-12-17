@@ -143,6 +143,26 @@ describe('rollOne', () => {
       expect(rollOne(14, { ...base, noLevelLoss: true }).bsbUsed).toBe(36)
       expect(rollOne(14, { ...base, noLevelLoss: true, useEventBsb: true }).bsbUsed).toBe(22)
     })
+    it('ตีสำเร็จก็เสีย BSB เท่ากับตอนล้มเหลว', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      expect(rollOne(9, { ...base, noLevelLoss: true })).toMatchObject({ success: true, newLevel: 10, bsbUsed: 4 })
+      expect(rollOne(9, { ...base, noLevelLoss: true, useEventBsb: true }).bsbUsed).toBe(3)
+      const rateUp = { ...base, equipType: 'event_rateup_weapon_lv4', noLevelLoss: true, useEventBsb: true }
+      expect(rollOne(10, rateUp)).toMatchObject({ success: true, bsbUsed: 4 })
+    })
+    it('ตีสำเร็จแต่ไม่ได้เปิด BSB หรือขั้นนั้นใช้ไม่ได้ → ไม่เสีย', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      expect(rollOne(9, base).bsbUsed).toBe(0)
+      expect(rollOne(6, { ...base, noLevelLoss: true }).bsbUsed).toBe(0)
+      expect(rollOne(15, { ...base, noLevelLoss: true }).bsbUsed).toBe(0)
+    })
+    it('event item แบบ built-in ไม่เสีย BSB แม้ส่ง noLevelLoss มา', () => {
+      const params = { ...base, equipType: 'event_ayothaya_helm', noBreak: true, noLevelLoss: true }
+      vi.spyOn(Math, 'random').mockReturnValue(0)
+      expect(rollOne(10, params)).toMatchObject({ success: true, bsbUsed: 0 })
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999)
+      expect(rollOne(10, params)).toMatchObject({ success: false, bsbUsed: 0 })
+    })
     it.each([6, 15])('+%i ใช้ BSB ไม่ได้ — ล้มเหลวตามกติกาปกติ', (lvl) => {
       vi.spyOn(Math, 'random').mockReturnValue(0.9999)
       expect(rollOne(lvl, { ...base, oreType: 'normal', noLevelLoss: true })).toMatchObject({ broke: true, newLevel: 0, bsbUsed: 0 })

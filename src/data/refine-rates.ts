@@ -127,7 +127,7 @@ export const REFINE_RATES: Record<RefineEquipType, RefineRateSet> = {
 }
 
 /**
- * จำนวน Blacksmith's Blessing (BSB) ที่ต้องใช้ต่อ attempt
+ * จำนวน Blacksmith's Blessing (BSB) ที่เสียต่อการตี 1 ครั้ง ทั้งสำเร็จและล้มเหลว
  * เพื่อป้องกันไม่ให้ตก refine level เมื่อล้มเหลว (ไม่รวม HD ore)
  *
  * Key = from-level (refine level ก่อน attempt)

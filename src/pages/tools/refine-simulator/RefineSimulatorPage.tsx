@@ -19,6 +19,7 @@ import type { RefineEquipType } from '@/types'
 import { REFINE_RATES, BSB_COSTS, BSB_EVENT_COSTS, getBsbCost, getRefineSuccessRate } from '@/data/refine-rates'
 import { EVENT_REFINE_ITEMS, RATE_UP_PERIOD, getEventRefineItem, isEventRefineType, getEffectiveEventRate } from '@/data/event-refine-items'
 import {
+  getBsbUsed,
   getFailOutcome,
   getOreName,
   getRateKey,
@@ -667,7 +668,7 @@ export default function RefineSimulatorPage() {
                         </span>
                       ) : (
                         <span className="text-green-700 dark:text-green-400">
-                          ล้มเหลว = ขั้นเท่าเดิม (ใช้ BSB {failOutcome.bsbUsed} ชิ้น)
+                          ล้มเหลว = ขั้นเท่าเดิม · เสีย BSB {getBsbUsed(currentLevel, rollParams)} ชิ้นทุกครั้งที่ตี แม้สำเร็จ
                         </span>
                       )}
                       {noLevelLoss && (

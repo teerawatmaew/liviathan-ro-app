@@ -88,7 +88,14 @@ export interface FailOutcome {
   broke: boolean
   /** จำนวนขั้นที่ลด (ไม่นับกรณีแตก) */
   drop: number
-  bsbUsed: number
+}
+
+/**
+ * BSB ที่เสียในการตีครั้งนี้ (0 = ไม่ได้เปิดใช้ หรือขั้นนี้ใช้ไม่ได้) — เสียทุกครั้งที่ตี ทั้งสำเร็จและล้มเหลว
+ * ไม่รวม event item แบบ built-in ซึ่งไม่ใช้ BSB
+ */
+export function getBsbUsed(lvl: number, params: RollParams): number {
+  return params.noLevelLoss ? (getBsbCost(lvl, params.useEventBsb) ?? 0) : 0
 }
 
 /**
@@ -99,16 +106,15 @@ export interface FailOutcome {
  *   4. อื่น ๆ — แตก
  */
 export function getFailOutcome(lvl: number, params: RollParams): FailOutcome {
-  const bsbCost = params.noLevelLoss ? getBsbCost(lvl, params.useEventBsb) : null
-  if (bsbCost !== null) return { broke: false, drop: 0, bsbUsed: bsbCost }
+  if (getBsbUsed(lvl, params) > 0) return { broke: false, drop: 0 }
 
   const ore = resolveOreType(params.equipType, lvl, params.oreType)
   if (isEtherEquip(params.equipType)) {
-    if (lvl >= 10) return { broke: true, drop: 0, bsbUsed: 0 }
-    return { broke: false, drop: ore === 'normal' ? 3 : 1, bsbUsed: 0 }
+    if (lvl >= 10) return { broke: true, drop: 0 }
+    return { broke: false, drop: ore === 'normal' ? 3 : 1 }
   }
-  if (ore === 'hd' || params.noBreak) return { broke: false, drop: 1, bsbUsed: 0 }
-  return { broke: true, drop: 0, bsbUsed: 0 }
+  if (ore === 'hd' || params.noBreak) return { broke: false, drop: 1 }
+  return { broke: true, drop: 0 }
 }
 
 /** จำลองการตีบวก 1 ครั้ง (ไม่มี side effect นอกจากสุ่ม) */
@@ -121,16 +127,18 @@ export function rollOne(lvl: number, params: RollParams): RollResult {
     ? getEffectiveEventRate(eventItem, lvl, pityStack, rateKey)
     : (getRefineSuccessRate(equipType as RefineEquipType, lvl, rateKey) ?? 100)
   const oreName = getOreName(equipType, lvl, oreType)
+  // ไม่แตกและไม่ลดขั้นอยู่แล้ว (เช่น Ayothaya Helm, MP Shadow items) จึงไม่ใช้ BSB
+  const isBuiltInSafe = !!eventItem?.noBreak && eventItem.noLevelLoss
+  const bsbUsed = isBuiltInSafe ? 0 : getBsbUsed(lvl, params)
 
   if (Math.random() * 100 < successRate) {
     return {
-      newLevel: lvl + 1, broke: false, success: true, bsbUsed: 0, oreName, successRate,
+      newLevel: lvl + 1, broke: false, success: true, bsbUsed, oreName, successRate,
       ...(eventItem && { newPityStack: 0 }),
     }
   }
 
-  // Built-in no-break + no-level-loss (เช่น Ayothaya Helm, MP Shadow items)
-  if (eventItem?.noBreak && eventItem.noLevelLoss) {
+  if (eventItem && isBuiltInSafe) {
     let newPityStack: number | undefined
     const perFail = eventItem.pityPerFail ?? 0
     if (perFail > 0 && eventItem.pityCaps) {
@@ -138,9 +146,9 @@ export function rollOne(lvl: number, params: RollParams): RollResult {
       const baseRate = eventItem.rates[lvl] ?? 100
       newPityStack = cap !== null ? Math.min(pityStack + perFail, cap - baseRate) : pityStack + perFail
     }
-    return { newLevel: lvl, broke: false, success: false, bsbUsed: 0, oreName, successRate, newPityStack }
+    return { newLevel: lvl, broke: false, success: false, bsbUsed, oreName, successRate, newPityStack }
   }
 
-  const { broke, drop, bsbUsed } = getFailOutcome(lvl, params)
+  const { broke, drop } = getFailOutcome(lvl, params)
   return { newLevel: broke ? 0 : Math.max(0, lvl - drop), broke, success: false, bsbUsed, oreName, successRate }
 }

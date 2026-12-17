@@ -27,6 +27,7 @@ export const changelog: ChangelogEntry[] = [
     changes: [
       { type: 'feat', description: 'ราคากลาง: กรอกราคาวัตถุดิบครั้งเดียว ใช้ร่วมกันทั้ง Item Cost Calculator (ทั้งสองแท็บ) และ Refine Simulator — ราคาที่เคยกรอกไว้ถูกย้ายมาให้อัตโนมัติ' },
       { type: 'feat', description: 'Refine Simulator: แสดงต้นทุนแร่และ BSB ที่ใช้ไปเป็น Zeny และเป็นบาทตามอัตราที่กรอกไว้ในหน้า Zeny' },
+      { type: 'fix', description: 'Refine Simulator: เปิดใช้ BSB แล้วนับ BSB ทุกครั้งที่ตี ทั้งสำเร็จและล้มเหลว (เดิมนับเฉพาะตอนล้มเหลว จำนวนจึงต่ำกว่าจริง)' },
       { type: 'fix', description: 'Item Cost Calculator: บนมือถือ ยอดของแต่ละแถวไม่ทับช่องกรอกแล้ว' },
     ],
   },
