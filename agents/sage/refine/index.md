@@ -10,7 +10,7 @@ Code: `src/data/refine-rates.ts`, `src/data/event-refine-items.ts`,
 | --- | --- | --- |
 | `context.md` — glossary: safety level, BSB, ore ปกติ/Enriched-HD, ether type, event item, Rate Up, pity | proposed | — |
 | `decisions/fail-outcome-priority.md` — ลำดับผลเมื่อล้มเหลว: BSB → ether drop (<+10) → noBreak −1 → แตก | proposed | block |
-| `decisions/rate-tables-indexed-by-from-level.md` — `rates[i]` = โอกาส +i→+i+1, ยาวเท่า `maxLevel` | proposed | block |
-| `decisions/rate-up-items-use-standard-mechanics.md` — Rate Up item ต้อง `noBreak/noLevelLoss: false` + `baseEquipType` | proposed | block |
-| `decisions/simulation-state-follows-settings.md` — เปลี่ยนอุปกรณ์ต้องล้างสถิติ, รีเฟรชเริ่มจากขั้นที่ตั้งไว้, BSB กิจกรรมตาม Rate Up | proposed | warn |
-| `decisions/count-materials-per-attempt-and-flag-unknown-zeny.md` — นับแร่ตาม `oreCount`, ไม่มีค่าตีให้แสดง "ยังไม่มีข้อมูล" | proposed | warn |
+| `decisions/rate-tables-indexed-by-from-level.md` — `rates[i]` = โอกาส +i→+i+1, ยาวเท่า `maxLevel` | approved | block |
+| `decisions/rate-up-items-use-standard-mechanics.md` — Rate Up item ต้อง `noBreak/noLevelLoss: false` + `baseEquipType` | approved | block |
+| `decisions/simulation-state-follows-settings.md` — เปลี่ยนอุปกรณ์ต้องล้างสถิติ, รีเฟรชเริ่มจากขั้นที่ตั้งไว้, BSB กิจกรรมตาม Rate Up | approved | warn |
+| `decisions/count-materials-per-attempt-and-flag-unknown-zeny.md` — นับแร่ตาม `oreCount`, ไม่มีค่าตีให้แสดง "ยังไม่มีข้อมูล" | approved | warn |

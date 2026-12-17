@@ -4,7 +4,7 @@ type: team_decision
 title: "`dark:` utilities ต้องผูกกับ class `.dark` ไม่ใช่ OS preference"
 domain: app
 tags: [theme, dark-mode, tailwind-v4, bug]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/index.css", "src/hooks/use-theme.ts"]
 source: ai

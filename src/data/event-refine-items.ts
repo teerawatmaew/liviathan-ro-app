@@ -71,9 +71,8 @@ export const EVENT_REFINE_ITEMS: EventRefineItem[] = [
     zenyCost: 100_000,
     oreLabel: '[Event] เหล็กไหลอโยธยา',
     oreCount: (fromLevel) => (fromLevel >= 9 ? 2 : 1),
-    // อัตราจากข้อมูลในเกม
-    // หมายเหตุ: 10→11 ไม่ปรากฏในตารางต้นฉบับ ประมาณไว้ที่ 40% (เท่ากับ 9→10)
-    rates: [100, 100, 100, 100, 90, 80, 70, 60, 50, 40, 40, 35, 30, 25, 20, 15, 10, 5, 5, 1],
+    // ที่มา: https://ro.gnjoy.in.th/6th-anniversary-sunset-of-ayothaya-main/
+    rates: [100, 100, 100, 100, 90, 80, 70, 60, 50, 40, 35, 35, 30, 25, 20, 15, 10, 5, 5, 1],
   },
   // ── [MP] Mystical Pass Shadow items ──────────────────────────────────────
   // oreCount formula: +0–+3 = (level+1)*20, +4–+9 = 100 + (level-4)*50

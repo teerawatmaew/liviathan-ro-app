@@ -3,7 +3,7 @@ id: grade-rates-follow-official-announcement
 type: convention
 title: "อัตราเสริม Grade อ้างอิงประกาศทางการ และช่วงขั้นต้องต่อเนื่องถึง +20"
 domain: item-cost
-status: proposed
+status: approved
 enforcement: block
 applies_to: [item-cost, "src/data/grade-rates.ts", "src/pages/tools/item-cost-calculator/GradeRateCard.tsx"]
 source: ai

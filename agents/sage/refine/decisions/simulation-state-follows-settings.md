@@ -3,7 +3,7 @@ id: simulation-state-follows-settings
 type: convention
 title: "สถานะการจำลองต้องตามการตั้งค่าอุปกรณ์และขั้นเริ่มต้น"
 domain: refine
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [refine, "src/pages/tools/refine-simulator/RefineSimulatorPage.tsx"]
 source: ai

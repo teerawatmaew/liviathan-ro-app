@@ -3,7 +3,7 @@ id: market-rate-is-user-supplied
 type: convention
 title: "อัตราแลกเปลี่ยนมาจากผู้ใช้เท่านั้น ห้ามใส่ค่าเริ่มต้น"
 domain: zeny
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [zeny, "src/pages/tools/zeny-calculator/**"]
 source: ai

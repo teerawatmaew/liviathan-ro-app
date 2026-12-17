@@ -11,6 +11,6 @@ Code:
 | Entry | Status | Enforcement |
 | --- | --- | --- |
 | `context.md` — glossary: switch SW1–SW8, phase, stage / mini boss, defender element | proposed | — |
-| `decisions/switch-bit-order.md` — SW8 = bit 7 (MSB) … SW1 = bit 0, ช่วง 1–255, ไม่ clamp ระหว่างพิมพ์ | proposed | block |
-| `decisions/timers-use-end-timestamp.md` — นับถอยหลังจาก `Date.now()` ถึงเวลาสิ้นสุด ไม่ใช่ลบทีละวินาที | proposed | warn |
+| `decisions/switch-bit-order.md` — SW1 = 128 … SW8 = 1 ตามประกาศไทย, ช่วง 1–255, ไม่ clamp ระหว่างพิมพ์ | approved | block |
+| `decisions/timers-use-end-timestamp.md` — นับถอยหลังจาก `Date.now()` ถึงเวลาสิ้นสุด ไม่ใช่ลบทีละวินาที | approved | warn |
 | `decisions/boss-data-from-irowiki.md` — ข้อมูลบอสอ้างจาก iRO Wiki; stage เป็น `'mini'` หรือ 1–3 | proposed | advise |

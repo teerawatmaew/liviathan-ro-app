@@ -6,4 +6,4 @@ Code: `src/pages/tools/zeny-calculator/ZenyCalculatorPage.tsx` (logic ยัง�
 
 | Entry | Status | Enforcement |
 | --- | --- | --- |
-| `decisions/market-rate-is-user-supplied.md` — ผู้ใช้กรอกราคาต่อ 1M Zeny เอง ห้ามมีค่าเริ่มต้น, ค่าติดลบต้องเตือน | proposed | warn |
+| `decisions/market-rate-is-user-supplied.md` — ผู้ใช้กรอกราคาต่อ 1M Zeny เอง ห้ามมีค่าเริ่มต้น, ค่าติดลบต้องเตือน | approved | warn |

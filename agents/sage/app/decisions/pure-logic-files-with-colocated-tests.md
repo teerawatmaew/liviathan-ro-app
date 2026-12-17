@@ -4,7 +4,7 @@ type: convention
 title: แยก logic เกมเป็น pure `.ts` + `*.test.ts` ข้างกัน
 domain: app
 tags: [testing, vitest, architecture]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/**/*.ts"]
 source: ai

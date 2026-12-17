@@ -3,7 +3,7 @@ id: data-active-must-be-absent-when-false
 type: convention
 title: data-active ต้องไม่มีใน DOM เมื่อไม่ active
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/components/ui/sidebar.tsx"]
 source: ai

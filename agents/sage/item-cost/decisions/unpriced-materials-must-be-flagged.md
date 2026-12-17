@@ -4,7 +4,7 @@ type: team_decision
 title: วัตถุดิบที่ยังไม่ได้ใส่ราคาต้องเตือนผู้ใช้ว่ายอดรวมยังไม่ครบ
 domain: item-cost
 tags: [item-cost, ux, totals]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [item-cost, "src/pages/tools/item-cost-calculator/**"]
 source: ai

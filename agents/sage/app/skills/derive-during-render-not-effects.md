@@ -3,7 +3,7 @@ id: derive-during-render-not-effects
 type: skill
 title: React 19 — derive ค่าตอน render, ไม่ sync ด้วย useEffect
 domain: app
-status: proposed
+status: approved
 source: ai
 enforcement: advise
 tags: [react-19, state, performance]

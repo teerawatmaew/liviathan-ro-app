@@ -4,7 +4,7 @@ type: convention
 title: Persist input ของผู้ใช้ด้วย useLocalStorage และ key prefix `lro-`
 domain: app
 tags: [state, localStorage, hooks]
-status: proposed
+status: approved
 enforcement: advise
 applies_to: [app, "src/pages/tools/**"]
 source: ai

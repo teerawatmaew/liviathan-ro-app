@@ -3,7 +3,7 @@ id: navigation-resets-scroll-and-closes-mobile-menu
 type: convention
 title: "เปลี่ยนหน้าต้องเริ่มที่ด้านบน และเมนูมือถือต้องปิดเอง"
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/layouts/MainLayout.tsx"]
 source: ai

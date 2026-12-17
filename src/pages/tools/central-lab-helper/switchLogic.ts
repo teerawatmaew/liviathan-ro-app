@@ -1,7 +1,7 @@
 export interface SwitchBit {
-  /** 7 = MSB (SW8), 0 = LSB (SW1) */
+  /** 7 = MSB (SW1), 0 = LSB (SW8) */
   index: number
-  /** SW8 .. SW1 */
+  /** SW1 .. SW8 — ตรงกับชื่อในเกม (Switch 1 = 128, Switch 8 = 1) */
   label: string
   value: 0 | 1
 }
@@ -9,14 +9,17 @@ export interface SwitchBit {
 export const SWITCH_MIN = 1
 export const SWITCH_MAX = 255
 
-/** แปลงเลขฐาน 10 เป็นสวิทช์ 8 ตัว เรียงจาก SW8 (bit 7) → SW1 (bit 0) */
+/**
+ * แปลงเลขฐาน 10 เป็นสวิทช์ 8 ตัว เรียงจาก SW1 (bit 7) → SW8 (bit 0)
+ * ที่มา: https://ro.gnjoy.in.th/memorial-dungeon-central-laboratory/
+ */
 export function decimalToBits(decimal: number): SwitchBit[] {
   const clamped = Math.max(0, Math.min(SWITCH_MAX, Math.floor(decimal)))
   return Array.from({ length: 8 }, (_, i) => {
     const bit = 7 - i
     return {
       index: bit,
-      label: `SW${bit + 1}`,
+      label: `SW${8 - bit}`,
       value: ((clamped >> bit) & 1) as 0 | 1,
     }
   })

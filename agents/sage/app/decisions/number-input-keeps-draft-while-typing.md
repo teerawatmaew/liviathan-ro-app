@@ -3,7 +3,7 @@ id: number-input-keeps-draft-while-typing
 type: convention
 title: "ช่องตัวเลขต้องลบให้ว่างแล้วพิมพ์ใหม่ได้ — ห้าม clamp ใน onChange"
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/components/ui/number-input.tsx", "src/lib/parse-int-in-range.ts", "src/pages/tools/**"]
 source: ai

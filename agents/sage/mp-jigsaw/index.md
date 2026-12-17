@@ -7,5 +7,5 @@ Code: `src/pages/tools/mp-jigsaw-calculator/mpJigsawLogic.ts` (+ `.test.ts`), `M
 | Entry | Status | Enforcement |
 | --- | --- | --- |
 | `context.md` — glossary: Mystical Pass level, Box, special level bonus | proposed | — |
-| `decisions/box-formula.md` — กล่อง = `fromFirst100 + floor((level−100)/levelPerBox) + (level ≥ specialLevel ? 30 : 0)` | proposed | block |
-| `decisions/infinity-means-no-rule.md` — `Infinity` ใน `BOXES` = "ไม่มีกฎนี้" ⇒ ต้องกรองด้วย `Number.isFinite` ก่อนแสดง | proposed | warn |
+| `decisions/box-formula.md` — กล่อง = `fromFirst100 + floor((level−100)/levelPerBox) + (level ≥ specialLevel ? 30 : 0)` | approved | block |
+| `decisions/infinity-means-no-rule.md` — `Infinity` ใน `BOXES` = "ไม่มีกฎนี้" ⇒ ต้องกรองด้วย `Number.isFinite` ก่อนแสดง | approved | warn |

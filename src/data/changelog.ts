@@ -22,6 +22,14 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.7.4',
+    date: '2026-12-17',
+    changes: [
+      { type: 'fix', description: 'Central Lab: แก้ชื่อสวิทช์ที่กลับด้านให้ตรงกับในเกม (Switch 1 = 128 … Switch 8 = 1) ตำแหน่งซ้ายไปขวาเหมือนเดิม' },
+      { type: 'fix', description: 'Refine Simulator: แก้อัตรา Ayothaya Helm จาก +10 → +11 เป็น 35% ตามประกาศ (เดิม 40%)' },
+    ],
+  },
+  {
     version: '0.7.3',
     date: '2026-12-16',
     changes: [

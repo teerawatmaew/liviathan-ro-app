@@ -3,7 +3,7 @@ id: unfinished-content-has-no-link
 type: convention
 title: "ของที่ยังไม่มีหน้าปลายทางต้องแสดง 'เร็ว ๆ นี้' ห้ามใส่ลิงก์"
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/features/content/**", "src/pages/content/**", "src/features/gallery/**"]
 source: ai

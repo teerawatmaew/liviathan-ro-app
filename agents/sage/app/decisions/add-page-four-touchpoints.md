@@ -4,7 +4,7 @@ type: convention
 title: เพิ่มหน้าใหม่ต้องแตะ 4 ที่ — และลบหน้าก็ต้องถอนครบ 4 ที่
 domain: app
 tags: [routing, navigation, lazy-loading]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/routes/**", "src/layouts/MainLayout.tsx", "src/pages/**"]
 source: ai

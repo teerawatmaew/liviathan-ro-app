@@ -4,7 +4,9 @@ import {
   isSafeRefine,
   getSafetyLevel,
   BSB_COSTS,
+  REFINE_RATES,
 } from './refine-rates'
+import { EVENT_REFINE_ITEMS } from './event-refine-items'
 
 describe('getRefineSuccessRate', () => {
   describe('weapon_lv4 (safety=4)', () => {
@@ -95,5 +97,20 @@ describe('BSB_COSTS', () => {
   it('returns undefined for levels outside +7–+14 range', () => {
     expect(BSB_COSTS[6]).toBeUndefined()
     expect(BSB_COSTS[15]).toBeUndefined()
+  })
+})
+
+describe('ความยาวตารางอัตรา', () => {
+  // ค่าที่ขาดจะกลายเป็น 100% เงียบ ๆ
+  it('ทุกตารางยาวเท่า maxLevel', () => {
+    for (const r of Object.values(REFINE_RATES)) {
+      expect(r.normal).toHaveLength(r.maxLevel)
+      expect(r.enrichedHd).toHaveLength(r.maxLevel)
+    }
+    for (const item of EVENT_REFINE_ITEMS) {
+      expect(item.rates).toHaveLength(item.maxLevel)
+      if (item.enrichedRates) expect(item.enrichedRates).toHaveLength(item.maxLevel)
+      if (item.pityCaps) expect(item.pityCaps).toHaveLength(item.maxLevel)
+    }
   })
 })

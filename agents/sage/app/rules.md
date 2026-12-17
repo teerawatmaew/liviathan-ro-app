@@ -3,7 +3,7 @@ id: app-rules
 type: convention
 title: LiviathaN RO — app conventions
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/**"]
 source: ai

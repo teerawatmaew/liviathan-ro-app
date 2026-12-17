@@ -3,7 +3,7 @@ id: vite-config-imports-from-vitest-config
 type: convention
 title: "vite.config.ts ต้อง import defineConfig จาก vitest/config"
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "vite.config.ts"]
 source: ai

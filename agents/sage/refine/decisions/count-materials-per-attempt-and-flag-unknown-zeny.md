@@ -3,7 +3,7 @@ id: count-materials-per-attempt-and-flag-unknown-zeny
 type: convention
 title: "นับแร่ตามจำนวนจริงต่อครั้ง และไม่แสดง 0 Z เมื่อไม่มีข้อมูลค่าตี"
 domain: refine
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [refine, "src/pages/tools/refine-simulator/RefineSimulatorPage.tsx", "src/data/event-refine-items.ts"]
 source: ai

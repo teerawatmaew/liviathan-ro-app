@@ -19,3 +19,5 @@ timestamp: 2026-11-24T00:00:00Z
 - ทุก boss ต้องมี `id` (slug), `name`, `element`, `elementLevel`, `race`, `size`, `stage`; `notes` เป็นภาษาไทย (optional)
 - อัปเดตตาม patch ให้ commit แบบ `chore(centrallab): update boss data for patch <วันที่>` (เหมือน 41c3506)
 - หน้า Boss Lookup แสดงรายชื่อบอสของ stage ที่เลือกเมื่อยังไม่พิมพ์ค้นหา — เพิ่มบอสแล้วจะขึ้นอัตโนมัติ
+
+**ยังไม่อนุมัติ (2026-12-17):** ชื่อกฎอ้าง iRO Wiki แต่บอส 18 ตัวมาจาก divine-pride และยังไม่ได้ตรวจข้อมูลบอสเทียบแหล่ง

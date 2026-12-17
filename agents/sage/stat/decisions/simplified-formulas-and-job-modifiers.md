@@ -3,7 +3,7 @@ id: simplified-formulas-and-job-modifiers
 type: convention
 title: "สูตร Stat เป็นแบบย่อ และแสดงเฉพาะอาชีพที่มี HP/SP modifier"
 domain: stat
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [stat, "src/features/calculator/**", "src/data/jobs.ts", "src/pages/tools/stat/**"]
 source: ai

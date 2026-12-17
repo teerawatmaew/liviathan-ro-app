@@ -4,7 +4,7 @@ type: convention
 title: Countdown timer นับจากเวลาสิ้นสุดจริง (Date.now) และไม่มี side effect ใน setState updater
 domain: central-lab
 tags: [central-lab, timer, react]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [central-lab, "src/features/centrallab/CountdownTimer.tsx"]
 source: ai

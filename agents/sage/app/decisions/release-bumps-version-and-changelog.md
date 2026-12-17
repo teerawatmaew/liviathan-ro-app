@@ -4,7 +4,7 @@ type: convention
 title: ทุก release bump version + เพิ่ม changelog entry ที่หัว array
 domain: app
 tags: [release, changelog, versioning]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "package.json", "src/data/changelog.ts"]
 source: ai

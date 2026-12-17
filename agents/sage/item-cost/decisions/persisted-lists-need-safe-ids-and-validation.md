@@ -4,7 +4,7 @@ type: convention
 title: รายการที่ persist ใน localStorage ต้องสร้าง id จากรายการเดิม และกรองข้อมูลเก่าที่ไม่ valid
 domain: item-cost
 tags: [item-cost, localStorage, state]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [item-cost, app, "src/pages/tools/**"]
 source: ai

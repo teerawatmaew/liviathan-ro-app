@@ -3,7 +3,7 @@ id: tailwind-v4-css-first-tokens
 type: skill
 title: Tailwind v4 — tokens ใน CSS, สีผ่าน semantic variables
 domain: app
-status: proposed
+status: approved
 source: ai
 enforcement: advise
 tags: [tailwind-v4, design-tokens, dark-mode, shadcn]

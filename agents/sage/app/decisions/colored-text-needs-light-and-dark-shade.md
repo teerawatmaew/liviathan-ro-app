@@ -3,7 +3,7 @@ id: colored-text-needs-light-and-dark-shade
 type: convention
 title: "ตัวหนังสือสีต้องกำหนดทั้ง light และ dark"
 domain: app
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [app, "src/**/*.tsx", "src/index.css"]
 source: ai

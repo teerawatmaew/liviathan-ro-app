@@ -8,4 +8,4 @@ Code: `src/features/calculator/formulas.ts` (+ `formulas.test.ts`), `src/data/jo
 
 | Entry | Status | Enforcement |
 | --- | --- | --- |
-| `decisions/simplified-formulas-and-job-modifiers.md` — สูตรเป็นแบบย่อ, แสดงเฉพาะอาชีพที่มี modifier ครบ, tooltip ต้องตรงกับโค้ด | proposed | warn |
+| `decisions/simplified-formulas-and-job-modifiers.md` — สูตรเป็นแบบย่อ, แสดงเฉพาะอาชีพที่มี modifier ครบ, tooltip ต้องตรงกับโค้ด | approved | warn |

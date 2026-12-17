@@ -4,7 +4,7 @@ type: team_decision
 title: Rate Up event item ต้องใช้กลไกล้มเหลวมาตรฐาน — ห้ามบังคับ noBreak/noLevelLoss
 domain: refine
 tags: [refine, event, regression]
-status: proposed
+status: approved
 enforcement: block
 applies_to: [refine, "src/data/event-refine-items.ts", "src/pages/tools/refine-simulator/**"]
 source: ai

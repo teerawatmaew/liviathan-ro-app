@@ -4,7 +4,7 @@ type: convention
 title: "`Infinity` ใน BOXES หมายถึง 'ไม่มีกฎนี้' — กรองด้วย Number.isFinite ก่อนแสดงผล"
 domain: mp-jigsaw
 tags: [mp-jigsaw, ui, regression]
-status: proposed
+status: approved
 enforcement: warn
 applies_to: [mp-jigsaw, "src/pages/tools/mp-jigsaw-calculator/**"]
 source: ai
