@@ -100,9 +100,12 @@ export default function HomePage() {
         </p>
         <div className="flex gap-3 justify-center flex-wrap">
           <Button asChild>
-            <Link to={PATHS.CONTENT}>
-              อ่านคู่มือ <ArrowRight className="ml-1 size-4" />
+            <Link to={PATHS.TOOLS_REFINE_SIMULATOR}>
+              Refine Simulator <ArrowRight className="ml-1 size-4" />
             </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to={PATHS.TOOLS_ITEM_COST}>Item Cost Calculator</Link>
           </Button>
           {/* <Button variant="outline" asChild>
             <Link to={PATHS.TOOLS_STAT}>ลองคำนวณ Stat</Link>

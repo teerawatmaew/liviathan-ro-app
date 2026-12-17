@@ -1,12 +1,14 @@
 import { Link, useRouteError, isRouteErrorResponse } from 'react-router-dom'
-import { House, TriangleAlert } from 'lucide-react'
+import { House, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PATHS } from '@/routes/paths'
 
 export default function ErrorPage() {
   const error = useRouteError()
 
-  let message = 'เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง'
+  let message = 'เปิดหน้านี้ไม่สำเร็จ ลองโหลดใหม่อีกครั้ง หากยังไม่หายแจ้งผู้พัฒนาพร้อมข้อความด้านล่าง'
+  // ข้อความจากระบบเป็นภาษาอังกฤษ — แสดงตัวเล็กไว้ใช้แจ้งปัญหา
+  let detail: string | null = null
 
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) {
@@ -17,7 +19,7 @@ export default function ErrorPage() {
       message = `${error.status} — ${error.statusText}`
     }
   } else if (error instanceof Error) {
-    message = error.message
+    detail = error.message
   }
 
   return (
@@ -28,13 +30,22 @@ export default function ErrorPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">เกิดข้อผิดพลาด</h1>
         <p className="text-muted-foreground max-w-sm mx-auto">{message}</p>
+        {detail && (
+          <p className="font-mono text-xs text-muted-foreground max-w-md mx-auto break-words">{detail}</p>
+        )}
       </div>
-      <Button asChild>
-        <Link to={PATHS.HOME}>
-          <House className="size-4" />
-          กลับหน้าหลัก
-        </Link>
-      </Button>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button onClick={() => window.location.reload()}>
+          <RefreshCw className="size-4" />
+          โหลดใหม่
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to={PATHS.HOME}>
+            <House className="size-4" />
+            กลับหน้าหลัก
+          </Link>
+        </Button>
+      </div>
     </div>
   )
 }

@@ -10,8 +10,8 @@ import { Separator } from '@/components/ui/separator'
 import GradeRateCard from './GradeRateCard'
 import {
   type GradeCalcItem, type GradeMaterial, type GradeRecipeName, type GradeMaterialPrices,
-  GRADE_MATERIAL_INPUTS, GRADE_RECIPE_NAMES, GRADE_RECIPES,
-  calcGradeItemCost, formatZeny, nextId,
+  GRADE_MATERIAL_INPUTS, GRADE_RECIPE_NAMES,
+  calcGradeItemCost, formatZeny, isGradeCalcItem, nextId, parsePrice,
 } from './types'
 
 export default function GradeSection() {
@@ -20,11 +20,9 @@ export default function GradeSection() {
     Object.fromEntries(GRADE_MATERIAL_INPUTS.map(m => [m.key, ''])) as GradeMaterialPrices,
   )
   const [calcEtelFromDust, setCalcEtelFromDust] = useLocalStorage('lro-grade-calcEtelFromDust', false)
-  const [storedGradeItems, setGradeItems] = useLocalStorage<GradeCalcItem[]>('lro-grade-items', [
+  const [gradeItems, setGradeItems] = useLocalStorage<GradeCalcItem[]>('lro-grade-items', [
     { id: 1, recipe: 'Etel Stone', qty: 1 },
-  ])
-  // ค่าจาก localStorage อาจเป็นสูตรที่ถูกถอดออกไปแล้ว — กรองทิ้งก่อนคำนวณ
-  const gradeItems = storedGradeItems.filter(i => i.recipe in GRADE_RECIPES)
+  ], stored => stored.filter(isGradeCalcItem))
 
   function setGradePrice(key: GradeMaterial, val: string) {
     setGradePrices(prev => ({ ...prev, [key]: val }))
@@ -124,7 +122,7 @@ export default function GradeSection() {
               <p className="text-xs text-muted-foreground">
                 ใช้สูตร: 100,000z + Etel Dust × 5 ={' '}
                 <span className="font-medium text-foreground">
-                  {formatZeny(100_000 + 5 * (parseInt(gradePrices['Etel Dust']) || 0))}
+                  {formatZeny(100_000 + 5 * parsePrice(gradePrices['Etel Dust']))}
                 </span>
                 /ชิ้น
               </p>

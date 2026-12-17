@@ -11,14 +11,14 @@ source: ai
 timestamp: 2026-11-24T00:00:00Z
 ---
 
-ราคาที่ผู้ใช้ยังไม่กรอกถูก parse เป็น `0` (`parseInt(...) || 0`) ⇒ `total` ดูเหมือนครบแต่จริงๆ ขาดค่าวัตถุดิบ
+ราคาที่ผู้ใช้ยังไม่กรอกถูก parse เป็น `0` (`parsePrice` — ติดลบก็นับเป็น 0) ⇒ `total` ดูเหมือนครบแต่จริงๆ ขาดค่าวัตถุดิบ
 (ตัวอย่างจริง: Supreme × 1 แสดง 740,000z ทั้งที่ยังขาด Shadowdecon 27 ชิ้น)
 
 ดังนั้น:
 
-- แถวรายการแสดง `+ Shadowdecon × N` (สี amber) เมื่อยังไม่มีราคา Shadowdecon
+- แถวรายการแสดง `+ Shadowdecon × N` (สี amber) เมื่อยังไม่มีราคา Shadowdecon · แถว Other แสดง "ยังไม่ใส่ราคา"
 - ใต้ยอดรวมแสดงกล่องเตือน amber: "ยอดรวมยังไม่รวม…" พร้อมรายชื่อ + จำนวนวัตถุดิบที่ไม่มีราคา
-  (Reform: Shadowdecon · Grade: ทุก `materialLines` ที่ `unitPrice === 0`)
+  (Reform: `getUnpricedReformMaterials` = Shadowdecon + Other ทุกตัวที่ราคา 0 · Grade: ทุก `materialLines` ที่ `unitPrice === 0`)
 - ไม่ซ่อนยอดรวม — ผู้ใช้บางคนต้องการดูเฉพาะค่าคราฟต์/NPC
 
 เพิ่มรายการจาก preset ต้องส่งราคา Shadowdecon ไปด้วยเหมือนการเพิ่มเอง (เคยหลุด — แก้ใน v0.3.0)

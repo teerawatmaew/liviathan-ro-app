@@ -29,15 +29,15 @@ React 19 · react-router-dom v7 (`createBrowserRouter`) · Vite 8 · TypeScript 
 | Asset | ใช้ทำอะไร |
 | --- | --- |
 | `PATHS` (`src/routes/paths.ts`) | URL ทุกตัว — ห้าม hardcode string |
-| `Lazy` + `lazy()` (`src/routes/lazy-pages.tsx`) | ทุก page โหลดแบบ lazy ผ่าน Suspense + `PageLoader` |
-| `useLocalStorage(key, init)` (`src/hooks/use-local-storage.ts`) | drop-in แทน `useState` ที่ persist; error/quota ถูกกลืนเงียบ |
+| `Lazy` + `lazy(withReload())` (`src/routes/lazy-pages.tsx`) | ทุก page โหลดแบบ lazy ผ่าน Suspense + `PageLoader` และรีเฟรชเองเมื่อไฟล์หายหลัง deploy |
+| `useLocalStorage(key, init, sanitize?)` (`src/hooks/use-local-storage.ts`) | drop-in แทน `useState` ที่ persist; ค่าผิดชนิดกลับไปใช้ `init`; error/quota ถูกกลืนเงียบ |
 | `NumberInput` (`src/components/ui/number-input.tsx`) | ช่องจำนวนเต็มที่มี min/max — ห้าม clamp ใน `onChange` เอง (ลบแล้วพิมพ์ใหม่ไม่ได้) |
 | `usePageTitle(title)` | ตั้ง `document.title` = `<title> — LiviathaN RO` |
 | `useTheme()` | `[theme, toggle]`, key `lro-theme`, default `dark` |
 | `cn()` (`src/lib/utils.ts`) | รวม className (clsx + tailwind-merge) |
 | `src/components/ui/*` | shadcn: badge, button, card, dialog, input, label, page-loader, select, separator, sheet, sidebar, skeleton, textarea, tooltip |
 | `src/data/{mvps,status-effects,cities,episodes,equipment,weapons}.ts` | ข้อมูลเกมที่เตรียมไว้ **ยังไม่มีหน้าไหนใช้** (2026-12-16) — ใช้ก่อนสร้างข้อมูลใหม่ แต่ต้องตรวจความถูกต้องก่อน |
-| `formatZeny()` (`pages/tools/item-cost-calculator/types.ts`) | format ตัวเลข Zeny |
+| `formatZeny()`, `parsePrice()` (`pages/tools/item-cost-calculator/types.ts`) | format ตัวเลข Zeny · อ่านราคาที่ผู้ใช้กรอก (ติดลบ/ว่าง = 0) |
 | `src/data/refine-rates.ts`, `event-refine-items.ts` | ดู domain [`refine`](../refine/index.md) |
 
 ## Rules

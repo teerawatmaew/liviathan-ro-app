@@ -1,6 +1,29 @@
 # Dev Session — 2026-12-17
 
+## Release: v0.8.1 — แก้บั๊กจากการตรวจโปรเจกต์
+
+ตรวจทั้งโปรเจกต์ แล้วแก้ชุดแรก ทดสอบซ้ำบน `vite preview` ทุกหน้า ที่ 1280px (dark) และ 375px (light)
+
+| จุด | ปัญหา | แก้ที่ |
+|---|---|---|
+| ทุกหน้า | เปิดเว็บค้างไว้ตอน deploy แล้วกดเปลี่ยนหน้าเจอ error | `load-or-reload.ts`, `lazy-pages.tsx`, `ErrorPage.tsx` |
+| ทุกหน้า | ข้อมูลใน localStorage เสียแล้วเปิดหน้าไม่ได้ | `parse-stored.ts`, `use-local-storage.ts` |
+| Item Cost | ราคาติดลบทำให้ยอดติดลบ, ไม่เตือนวัตถุดิบ Other ที่ไม่มีราคา | `types.ts`, `ReformSection.tsx` |
+| Central Lab | สลับหน้าแล้วเวลาถูกรีเซ็ต | `createTimerStore.ts`, `timerStore.ts` |
+| หน้าแรก | ปุ่มหลักพาไปบทความที่ยังไม่มีเนื้อหา | `HomePage.tsx` |
+
+### ค้างไว้ (เสนอจากการตรวจ)
+
+- [ ] ราคากลางใช้ร่วมกันทุกเครื่องมือ + ปุ่มสำรอง/นำเข้าข้อมูล
+- [ ] Refine: จำลองหลายรอบพร้อมต้นทุน — แยก `RefineSimulatorPage.tsx` (1,002 บรรทัด) และเพิ่ม test ส่วนตีหลายครั้งก่อน
+- [ ] Refine บนมือถือ: ย่อส่วนเลือกอุปกรณ์ · ป้าย "หมดรอบแล้ว" ของ Rate Up (หมด 23 ธ.ค.)
+- [ ] ชื่อเมนู "Item Cost Calculator" ไม่ตรงกับหัวข้อ "Enhancement Cost"
+- [ ] sitemap, ชื่อหน้าเวลาแชร์ลิงก์, ลบไฟล์ที่ไม่ใช้, test เปิดหน้าเว็บ
+
 ## งานภายใน (ไม่ลง changelog)
+
+- อัปเดต `vite`, `react-router-dom` และเครื่องมือพัฒนา (ในช่วง major เดิม) — `pnpm audit` จาก 45 เหลือ 0
+- `vite.config.ts` ใช้ `import.meta.dirname` และ import JSON แบบมี attribute ตามคำเตือนของ Vite 8.4
 
 - ลบ adapter ของ Sage สำหรับ Cursor, Windsurf, Cline, Codex (61 ไฟล์) — เหลือ Claude Code และ GitHub Copilot
   ตอน `/sage-update` ให้เลือกเฉพาะสองตัวนี้ ไม่งั้นไฟล์จะกลับมา

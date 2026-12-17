@@ -1,76 +1,28 @@
-import { useState, useEffect, useRef } from 'react'
+import { useSyncExternalStore } from 'react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-
-let audioCtx: AudioContext | null = null
-
-function playBeep() {
-  try {
-    audioCtx ??= new (window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-    const ctx = audioCtx
-    void ctx.resume()
-    const beep = (startTime: number) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.type = 'sine'
-      osc.frequency.value = 880
-      gain.gain.setValueAtTime(0.4, startTime)
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35)
-      osc.start(startTime)
-      osc.stop(startTime + 0.35)
-    }
-    beep(ctx.currentTime)
-    beep(ctx.currentTime + 0.45)
-    beep(ctx.currentTime + 0.9)
-  } catch {
-    // AudioContext not available
-  }
-}
+import { timerStore } from './timerStore'
 
 interface Props {
+  /** ใช้จำเวลาของตัวนี้ข้ามหน้า — ห้ามซ้ำกัน */
+  id: string
   label: string
   initialSeconds: number
 }
 
-/**
- * นับถอยหลังจากเวลาสิ้นสุดจริง (Date.now) แทนการลบทีละ 1 วินาที
- * เพื่อไม่ให้เวลาเพี้ยนเมื่อแท็บอยู่เบื้องหลัง (browser throttle setInterval)
- */
-export default function CountdownTimer({ label, initialSeconds }: Props) {
-  const [remaining, setRemaining] = useState(initialSeconds)
-  const [running, setRunning] = useState(false)
-  const endAtRef = useRef(0)
-
+/** เวลาเก็บใน timerStore ไม่ใช่ใน component — สลับไปหน้าอื่นแล้วยังนับต่อและมีเสียงเตือน */
+export default function CountdownTimer({ id, label, initialSeconds }: Props) {
+  const timer = useSyncExternalStore(timerStore.subscribe, () => timerStore.get(id))
+  const remaining = timer?.remaining ?? initialSeconds
+  const running = timer !== undefined && timer.endAt !== null
   const expired = remaining === 0
-
-  useEffect(() => {
-    if (!running) return
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000))
-      setRemaining(left)
-      if (left === 0) {
-        setRunning(false)
-        playBeep()
-      }
-    }
-    const id = setInterval(tick, 250)
-    return () => clearInterval(id)
-  }, [running])
 
   function handleToggle() {
     if (expired) return
-    if (!running) endAtRef.current = Date.now() + remaining * 1000
-    setRunning((r) => !r)
-  }
-
-  function handleReset() {
-    setRunning(false)
-    setRemaining(initialSeconds)
+    if (running) timerStore.pause(id)
+    else timerStore.start(id, remaining)
   }
 
   const mm = String(Math.floor(remaining / 60)).padStart(2, '0')
@@ -120,7 +72,7 @@ export default function CountdownTimer({ label, initialSeconds }: Props) {
             {running ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             <span className="hidden sm:inline">{running ? 'หยุด' : 'เริ่ม'}</span>
           </Button>
-          <Button size="sm" variant="ghost" onClick={handleReset} aria-label={`รีเซ็ต ${label}`}>
+          <Button size="sm" variant="ghost" onClick={() => timerStore.reset(id)} aria-label={`รีเซ็ต ${label}`}>
             <RotateCcw className="size-3.5" />
             <span className="hidden sm:inline">รีเซ็ต</span>
           </Button>

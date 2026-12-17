@@ -8,6 +8,7 @@
 | `decisions/thai-first-language.md` — **ใช้ภาษาไทยเป็นหลัก** (ตอบ, UI, changelog, docs, knowledge, comment, commit body); โค้ด/ชื่อไอเทมในเกมคงอังกฤษ | approved | block |
 | `rules.md` — stack, layout, reusable assets, กฎหลัก | approved | — |
 | `decisions/add-page-four-touchpoints.md` — เพิ่มหน้าใหม่ต้องแตะ 4 ที่: `paths.ts` → page → `lazy-pages.tsx` + `routes/index.tsx` → `MainLayout.tsx` | approved | warn |
+| `decisions/lazy-pages-reload-once-on-missing-chunk.md` — ทุกหน้าใช้ `lazy(withReload(…))`; ไฟล์หน้าหายหลัง deploy ให้รีเฟรชเองหนึ่งครั้ง | proposed | warn |
 | `decisions/release-bumps-version-and-changelog.md` — ทุก release: bump `package.json` + entry ใหม่หัว `src/data/changelog.ts` + conventional commit | approved | warn |
 | `decisions/persist-ui-state-with-lro-keys.md` — state ที่ผู้ใช้อยากให้จำ ใช้ `useLocalStorage('lro-<page>-<field>')` | approved | advise |
 | `decisions/pure-logic-files-with-colocated-tests.md` — logic คำนวณแยกเป็นไฟล์ `.ts` pure + `*.test.ts` ข้างกัน, UI ใช้ `useMemo` | approved | warn |

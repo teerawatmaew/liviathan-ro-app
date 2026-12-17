@@ -2,12 +2,16 @@ import { describe, it, expect } from 'vitest'
 import {
   calcBreakdown,
   nextId,
+  parsePrice,
+  isCalcItem,
+  isGradeCalcItem,
+  getUnpricedReformMaterials,
   calcReformTotal,
   calcGradeItemCost,
   formatZeny,
   CRAFT_ZENY,
 } from './types'
-import type { GradeMaterialPrices } from './types'
+import type { CalcItem, GradeMaterialPrices } from './types'
 
 // ─── formatZeny ──────────────────────────────────────────────────────────────
 
@@ -104,6 +108,58 @@ describe('calcReformTotal', () => {
   })
 })
 
+// ─── ราคาที่ผู้ใช้กรอก ────────────────────────────────────────────────────────
+
+describe('parsePrice', () => {
+  it('อ่านจำนวนเต็ม ปัดเศษทิ้ง และรองรับ 1e6', () => {
+    expect(parsePrice('50000')).toBe(50_000)
+    expect(parsePrice('12.9')).toBe(12)
+    expect(parsePrice('1e6')).toBe(1_000_000)
+  })
+
+  it('ว่าง / ติดลบ / อ่านไม่ได้ → 0', () => {
+    for (const raw of ['', '-50000', 'abc', undefined]) expect(parsePrice(raw)).toBe(0)
+  })
+})
+
+describe('getUnpricedReformMaterials', () => {
+  const stone: CalcItem = { id: 1, category: 'enhancement', type: 'Armor', grade: 'Supreme', qty: 1 }
+  const other = (name: string, price: number, qty = 1): CalcItem => ({ id: 2, category: 'other', name, price, qty })
+
+  it('รวม Shadowdecon และวัตถุดิบอื่นที่ราคาเป็น 0', () => {
+    expect([...getUnpricedReformMaterials([stone, other('Zelunium', 0, 4), other('', 0)], 0)]).toEqual([
+      ['Shadowdecon', 27], ['Zelunium', 4], ['(ไม่มีชื่อ)', 1],
+    ])
+  })
+
+  it('ชื่อเดียวกันรวมจำนวน', () => {
+    expect(getUnpricedReformMaterials([stone, other('Shadowdecon', 0, 3)], 0).get('Shadowdecon')).toBe(30)
+  })
+
+  it('ใส่ราคาครบ → ว่าง', () => {
+    expect(getUnpricedReformMaterials([stone, other('Zelunium', 500)], 1000).size).toBe(0)
+  })
+})
+
+// ─── รายการจาก localStorage ──────────────────────────────────────────────────
+
+describe('isCalcItem / isGradeCalcItem', () => {
+  it('รับรายการที่ถูกต้อง', () => {
+    expect(isCalcItem({ id: 1, category: 'enhancement', type: 'Armor', grade: 'Low', qty: 1 })).toBe(true)
+    expect(isCalcItem({ id: 1, category: 'other', name: '', price: 0, qty: 1 })).toBe(true)
+    expect(isGradeCalcItem({ id: 1, recipe: 'Etel Stone', qty: 1 })).toBe(true)
+  })
+
+  it('ทิ้งรายการที่เสียหรืออ้างของที่ไม่มีแล้ว', () => {
+    expect(isCalcItem(null)).toBe(false)
+    expect(isCalcItem({ id: 1, category: 'enhancement', type: 'Armor', grade: 'OldGrade', qty: 1 })).toBe(false)
+    expect(isCalcItem({ id: 1, category: 'other', name: 'x', qty: 1 })).toBe(false)
+    expect(isCalcItem({ id: 1, category: 'other', name: 'x', price: 0, qty: 0 })).toBe(false)
+    expect(isGradeCalcItem(null)).toBe(false)
+    expect(isGradeCalcItem({ id: 1, recipe: 'toString', qty: 1 })).toBe(false)
+  })
+})
+
 // ─── calcGradeItemCost ───────────────────────────────────────────────────────
 
 const zeroPrices: GradeMaterialPrices = {
@@ -164,6 +220,12 @@ describe('calcGradeItemCost', () => {
     const { total } = calcGradeItemCost('Blessed Etel Dust', 1, prices, false)
     // 100k npcZeny + 5 × 5000 + 1 × 100000 = 100000 + 25000 + 100000 = 225000
     expect(total).toBe(225_000)
+  })
+
+  it('ราคาติดลบไม่ทำให้ยอดรวมลดลง', () => {
+    const prices = { ...zeroPrices, 'Etel Dust': '-50000' }
+    expect(calcGradeItemCost('Etel Stone', 1, prices, false).total).toBe(100_000)
+    expect(calcGradeItemCost('Etel Aquamarine', 1, prices, true).total).toBe(100_000 + 3 * 100_000)
   })
 
   it('materialLines subtotals sum to total minus npcZeny', () => {

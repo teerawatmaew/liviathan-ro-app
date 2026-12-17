@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator'
 import {
   type CalcItem, type EnhancementItem, type ItemType, type Grade,
   TYPES, GRADES, CRAFT_ZENY, PREV_GRADE_NEEDED, PRESET_ITEMS,
-  calcBreakdown, calcReformTotal, formatZeny, nextId,
+  calcBreakdown, calcReformTotal, formatZeny, getUnpricedReformMaterials, isCalcItem, nextId, parsePrice,
 } from './types'
 
 const presetGroups = PRESET_ITEMS.reduce<Record<string, typeof PRESET_ITEMS>>(
@@ -22,9 +22,9 @@ export default function ReformSection() {
   const [sdPriceRaw, setSdPriceRaw] = useLocalStorage('lro-reform-sdPrice', '')
   const [items, setItems] = useLocalStorage<CalcItem[]>('lro-reform-items', [
     { id: 1, category: 'enhancement', type: 'Armor', grade: 'Supreme', qty: 1 },
-  ])
+  ], stored => stored.filter(isCalcItem))
 
-  const sdPrice = Math.max(0, parseInt(sdPriceRaw) || 0)
+  const sdPrice = parsePrice(sdPriceRaw)
 
   function addEnhancement() {
     setItems(prev => [...prev, { id: nextId(prev), category: 'enhancement', type: 'Weapon', grade: 'Supreme', qty: 1 }])
@@ -65,6 +65,8 @@ export default function ReformSection() {
       },
       { low: 0, medium: 0, high: 0, supreme: 0, shadowdecon: 0, zenyCraft: 0 },
     )
+
+  const unpriced = getUnpricedReformMaterials(items, sdPrice)
 
   const chain: Grade[] = ['Supreme', 'High', 'Medium', 'Low']
 
@@ -163,10 +165,7 @@ export default function ReformSection() {
                           placeholder="0"
                           value={item.price || ''}
                           aria-label="ราคา/ชิ้น"
-                          onChange={e => {
-                            const n = parseInt(e.target.value)
-                            updateItem(item.id, { price: isNaN(n) ? 0 : Math.max(0, n) })
-                          }}
+                          onChange={e => updateItem(item.id, { price: parsePrice(e.target.value) })}
                           className="w-32 pr-6"
                         />
                         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">z</span>
@@ -185,6 +184,9 @@ export default function ReformSection() {
                   </div>
                   <div className="text-right shrink-0 min-w-28">
                     <p className="text-sm font-semibold">{formatZeny(cost)}</p>
+                    {item.price === 0 && (
+                      <p className="text-xs text-amber-700 dark:text-amber-400">ยังไม่ใส่ราคา</p>
+                    )}
                     {item.qty > 1 && item.price > 0 && (
                       <p className="text-xs text-muted-foreground">{formatZeny(item.price)}/ชิ้น</p>
                     )}
@@ -320,9 +322,10 @@ export default function ReformSection() {
               </>
             )}
 
-            {sdPrice === 0 && aggregate.shadowdecon > 0 && (
+            {unpriced.size > 0 && (
               <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                ยอดรวมยังไม่รวมค่า Shadowdecon {aggregate.shadowdecon.toLocaleString()} ชิ้น — กรอกราคา Shadowdecon ด้านบนเพื่อคำนวณครบ
+                ยอดรวมยังไม่รวมวัตถุดิบที่ไม่ได้ใส่ราคา:{' '}
+                {[...unpriced].map(([name, qty]) => `${name} × ${qty.toLocaleString()}`).join(', ')}
               </p>
             )}
           </CardContent>

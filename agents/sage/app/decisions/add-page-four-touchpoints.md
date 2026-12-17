@@ -15,7 +15,7 @@ timestamp: 2026-11-24T00:00:00Z
 
 1. `src/routes/paths.ts` — เพิ่ม key ใน `PATHS`
 2. `src/pages/<section>/<name>/<Name>Page.tsx` — `export default`
-3. `src/routes/lazy-pages.tsx` (`lazy(() => import(...))`) **และ** `src/routes/index.tsx` (`<Lazy><XPage /></Lazy>`)
+3. `src/routes/lazy-pages.tsx` (`lazy(withReload(() => import(...)))`) **และ** `src/routes/index.tsx` (`<Lazy><XPage /></Lazy>`)
 4. `src/layouts/MainLayout.tsx` — เพิ่มใน `navSections` (+ lucide icon)
 
 **ลบหน้า = ถอนทั้ง 4 จุด** ถ้าลบไฟล์ page แต่ยังเหลือ `lazy(() => import(...))` ชี้อยู่ `tsc -b` / Vite build จะ fail

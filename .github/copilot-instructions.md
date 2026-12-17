@@ -169,7 +169,7 @@ export default function NewFeaturePage() {
 
 ### Step 3 — เพิ่ม lazy import ใน `src/routes/lazy-pages.tsx`
 ```tsx
-export const NewFeaturePage = lazy(() => import('@/pages/tools/new-feature/NewFeaturePage'))
+export const NewFeaturePage = lazy(withReload(() => import('@/pages/tools/new-feature/NewFeaturePage')))
 ```
 
 แล้วเพิ่ม route ใน `src/routes/index.tsx`:

@@ -9,6 +9,19 @@ export function formatZeny(n: number): string {
   return n.toLocaleString('en-US') + 'z'
 }
 
+/** ราคาที่ผู้ใช้กรอก → จำนวนเต็ม ≥ 0 (ว่าง / ติดลบ / อ่านไม่ได้ = 0 คือยังไม่ใส่ราคา) */
+export function parsePrice(raw: string | undefined): number {
+  const n = Math.floor(Number(raw))
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+
+/** ส่วนที่ทุกรายการใน localStorage ต้องมี: id และจำนวนอย่างน้อย 1 */
+function isStoredItem(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) return false
+  const { id, qty } = value as Record<string, unknown>
+  return typeof id === 'number' && typeof qty === 'number' && qty >= 1
+}
+
 // ─── Reform & Craft ────────────────────────────────────────────────────────────
 
 export type ItemType = 'Weapon' | 'Armor' | 'Accessory'
@@ -34,6 +47,17 @@ export type CalcItem = EnhancementItem | OtherItem
 
 export const TYPES: ItemType[] = ['Weapon', 'Armor', 'Accessory']
 export const GRADES: Grade[] = ['Low', 'Medium', 'High', 'Supreme']
+
+/** ตรวจรายการที่โหลดจาก localStorage — รายการเสียหรืออ้าง grade ที่ไม่มีแล้วทำให้หน้าพัง */
+export function isCalcItem(value: unknown): value is CalcItem {
+  if (!isStoredItem(value)) return false
+  if (value.category === 'enhancement') {
+    return TYPES.includes(value.type as ItemType) && GRADES.includes(value.grade as Grade)
+  }
+  return value.category === 'other'
+    && typeof value.name === 'string'
+    && typeof value.price === 'number' && value.price >= 0
+}
 
 export const CRAFT_ZENY: Record<Grade, number> = {
   Low: 20_000,
@@ -92,6 +116,20 @@ export function calcReformTotal(breakdown: Breakdown, shadowdeconPrice: number):
   return breakdown.zenyCraft + breakdown.shadowdecon * shadowdeconPrice
 }
 
+/** วัตถุดิบที่ยังไม่ได้ใส่ราคา (ชื่อ → จำนวน) — ไม่ถูกรวมในยอด ต้องเตือนผู้ใช้ */
+export function getUnpricedReformMaterials(items: readonly CalcItem[], shadowdeconPrice: number): Map<string, number> {
+  const unpriced = new Map<string, number>()
+  const add = (name: string, qty: number) => unpriced.set(name, (unpriced.get(name) ?? 0) + qty)
+  for (const item of items) {
+    if (item.category === 'other') {
+      if (item.price === 0) add(item.name.trim() || '(ไม่มีชื่อ)', item.qty)
+    } else if (shadowdeconPrice === 0) {
+      add('Shadowdecon', calcBreakdown(item.grade, item.qty).shadowdecon)
+    }
+  }
+  return unpriced
+}
+
 // ─── Grade Item ────────────────────────────────────────────────────────────────
 
 export type GradeRecipeName =
@@ -145,6 +183,11 @@ export interface GradeCalcItem {
   qty: number
 }
 
+/** ตรวจรายการที่โหลดจาก localStorage — สูตรอาจถูกถอดออกไปแล้ว */
+export function isGradeCalcItem(value: unknown): value is GradeCalcItem {
+  return isStoredItem(value) && GRADE_RECIPE_NAMES.includes(value.recipe as GradeRecipeName)
+}
+
 export function calcGradeItemCost(
   recipe: GradeRecipeName,
   qty: number,
@@ -154,10 +197,10 @@ export function calcGradeItemCost(
   const r = GRADE_RECIPES[recipe]
   const effectivePrice = (mat: GradeMaterial): number => {
     if (mat === 'Etel Stone' && calcEtelFromDust) {
-      const dustPrice = parseInt(prices['Etel Dust']) || 0
+      const dustPrice = parsePrice(prices['Etel Dust'])
       return GRADE_RECIPES['Etel Stone'].npcZeny + 5 * dustPrice
     }
-    return parseInt(prices[mat]) || 0
+    return parsePrice(prices[mat])
   }
   const npcZeny = r.npcZeny * qty
   const materialLines = r.materials.map(m => {

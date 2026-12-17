@@ -22,6 +22,18 @@ export interface ChangelogEntry {
  */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.8.1',
+    date: '2026-12-17',
+    changes: [
+      { type: 'fix', description: 'Central Lab: จับเวลาอยู่แล้วสลับไปหน้าอื่นในเว็บหรือรีเฟรช เวลายังนับต่อ และมีเสียงเตือนแม้อยู่หน้าอื่น' },
+      { type: 'fix', description: 'Item Cost Calculator: เตือนวัตถุดิบทุกชนิดที่ยังไม่ใส่ราคาในแท็บ Reform & Craft (เดิมเตือนเฉพาะ Shadowdecon)' },
+      { type: 'fix', description: 'Item Cost Calculator: ราคาติดลบไม่ทำให้ยอดรวมติดลบแล้ว' },
+      { type: 'fix', description: 'เปิดเว็บค้างไว้ตอนมีเวอร์ชันใหม่ กดเปลี่ยนหน้าแล้วโหลดเวอร์ชันใหม่ให้เอง ไม่ขึ้นหน้าข้อผิดพลาด' },
+      { type: 'fix', description: 'ข้อมูลที่บันทึกไว้ในเครื่องเสียหาย จะกลับไปใช้ค่าเริ่มต้นแทนการเปิดหน้าไม่ได้' },
+      { type: 'improve', description: 'หน้าแรก: ปุ่มหลักพาไปเครื่องมือที่ใช้งานได้ทันที' },
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2026-12-17',
     changes: [
